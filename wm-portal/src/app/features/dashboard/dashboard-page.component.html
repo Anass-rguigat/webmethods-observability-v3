@@ -1,0 +1,540 @@
+<div class="dash-root">
+  <header class="topbar">
+    <div class="top-left">
+      <span class="logo">wmPortal</span>
+      <span class="env-pill">PRODUCTION</span>
+    </div>
+    <div class="top-center">
+      <button
+        type="button"
+        class="pill"
+        *ngFor="let p of presets; trackBy: trackPreset"
+        [class.active]="(timeRange$ | async)?.label === p"
+        (click)="setPreset(p)"
+      >
+        {{ p }}
+      </button>
+    </div>
+    <div class="top-right">
+      <span class="ws-indicator" *ngIf="wsConnected$ | async as connected">
+        <span class="ws-dot" [class.connected]="connected"></span>
+        <span>{{ connected ? 'WS Connected' : 'WS Disconnected' }}</span>
+      </span>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="alertNotifications.toggleMute()"
+        [attr.aria-label]="'Toggle alert sound'"
+      >
+        <mat-icon>{{
+          (alertNotifications.muted$ | async) ? 'volume_off' : 'volume_up'
+        }}</mat-icon>
+      </button>
+      <mat-slide-toggle
+        [checked]="auto.isEnabled()"
+        (change)="onAuto($event.checked)"
+      >
+        Auto
+      </mat-slide-toggle>
+      <span class="live" *ngIf="auto.isEnabled()">
+        <span class="live-dot"></span>
+        <span *ngIf="auto.countdown$ | async as c">{{ c }}s</span>
+        <span class="live-txt">Live</span>
+      </span>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="manualRefresh()"
+        aria-label="Refresh"
+      >
+        <mat-icon>refresh</mat-icon>
+      </button>
+      <ng-container *ngIf="auth.currentUser$ | async as u">
+        <div class="avatar">{{ (u.username || '?').slice(0, 2) | uppercase }}</div>
+        <span class="uname">{{ u.username }}</span>
+      </ng-container>
+    </div>
+  </header>
+  <div class="ws-banner" *ngIf="wsDisconnectedWarning$ | async">
+    Real-time alerts disconnected — reconnecting...
+  </div>
+
+  <div
+    class="banner"
+    *ngIf="banner$ | async as b"
+    [@bannerSlide]
+    [class.banner-ok]="b.ok"
+    [class.banner-bad]="!b.ok"
+  >
+    <div class="banner-left">
+      <mat-icon>{{ b.ok ? 'check_circle' : 'error' }}</mat-icon>
+      <span *ngIf="b.ok">
+        All 3 services operational · {{ b.warningCount }} warning(s) · Last
+        incident
+        {{
+          b.lastIncidentHours != null ? b.lastIncidentHours + 'h' : '—'
+        }}
+        ago · Uptime
+        {{ b.uptimePct != null ? (b.uptimePct | number : '1.1-1') + '%' : '—' }}
+        (24h)
+      </span>
+      <span *ngIf="!b.ok">
+        Service degradation detected — review IS / UM / TC status below.
+      </span>
+    </div>
+    <div class="dots">
+      <span title="IS">IS <i [class]="dotClass(b.is)"></i></span>
+      <span title="UM">UM <i [class]="dotClass(b.um)"></i></span>
+      <span title="TC">TC <i [class]="dotClass(b.tc)"></i></span>
+      <span title="Infra">Infra <i [class]="dotClass(b.infra)"></i></span>
+    </div>
+  </div>
+
+  <div class="dash-body">
+    <app-health-scorecard [vm]="health$ | async"></app-health-scorecard>
+
+    <h2 class="sec-label">Integration Server (IS)</h2>
+    <div class="kpi-grid" *ngIf="isKpi$ | async as is" @kpiRow>
+      <app-kpi-card
+        label="Active Sessions"
+        [valueNumeric]="is.sessions"
+        unit=""
+        [trendValue]="is.sessionsTrend"
+        [trendDirection]="trendDir(is.sessionsTrend)"
+        [trendLabel]="
+          is.sessionsTrend != null
+            ? (is.sessionsTrend >= 0 ? '+' : '') +
+              (is.sessionsTrend | number : '1.0-1') +
+              ' vs 15m'
+            : ''
+        "
+        trendGoodWhen="up"
+        accentColor="#185FA5"
+        queryHint="wm_is_active_sessions — Number of active user sessions on Integration Server"
+        [loading]="false"
+        (click)="drillIsSessions(is)"
+      />
+      <app-kpi-card
+        label="Total Invocations"
+        [valueNumeric]="is.invocations"
+        unit=""
+        [subLabel]="
+          is.invRate5m != null
+            ? '+' + (is.invRate5m | number : '1.0-0') + ' / 5m'
+            : ''
+        "
+        accentColor="#3B6D11"
+        queryHint="wm_is_total_invocations — Cumulative service invocations processed"
+        (click)="drillIsInv(is)"
+      />
+      <app-kpi-card
+        label="Total Errors"
+        [valueNumeric]="is.errors"
+        unit=""
+        [thresholdBreached]="(is.errors ?? 0) > 0"
+        [subLabel]="
+          is.errorsNew5m != null
+            ? '+' + (is.errorsNew5m | number : '1.0-0') + ' new in last 5m'
+            : ''
+        "
+        accentColor="#A32D2D"
+        queryHint="wm_is_total_errors — Cumulative IS errors — any value > 0 requires attention"
+        (click)="drillIsErr(is)"
+      />
+      <app-kpi-card
+        label="Average Latency"
+        [valueNumeric]="is.latencyMs"
+        unit="ms"
+        [thresholdBreached]="(is.latencyMs ?? 0) > 500"
+        accentColor="#854F0B"
+        queryHint="wm_is_average_latency — Avg service processing latency — alert fires at >500ms"
+        (click)="drillIsLatency(is)"
+      />
+    </div>
+    <div class="kpi-grid" *ngIf="isKpiRow2$ | async as i2" @kpiRow>
+      <app-kpi-card
+        label="Thread Pool Usage"
+        [valueText]="
+          (i2.threadActive != null ? (i2.threadActive | number : '1.0-0') : '—') +
+          '/' +
+          (i2.threadMax != null ? (i2.threadMax | number : '1.0-0') : '—')
+        "
+        unit=""
+        [subLabel]="'+ ' + (i2.threadQueued ?? 0) + ' queued'"
+        [progressRatio]="
+          i2.threadMax != null && i2.threadMax > 0 && i2.threadActive != null
+            ? i2.threadActive / i2.threadMax
+            : null
+        "
+        [tone]="isPoolTone(i2)"
+        accentColor="#185FA5"
+        queryHint="wm_is_thread_pool_active / wm_is_thread_pool_max / wm_is_thread_pool_queued"
+      />
+      <app-kpi-card
+        label="P95 / P99 Latency"
+        [valueText]="
+          'p95: ' +
+          (i2.p95Ms != null ? (i2.p95Ms | number : '1.0-0') + 'ms' : '—') +
+          ' / p99: ' +
+          (i2.p99Ms != null ? (i2.p99Ms | number : '1.0-0') + 'ms' : '—')
+        "
+        unit=""
+        [tone]="isP99Tone(i2)"
+        accentColor="#854F0B"
+        queryHint="wm_is_p95_latency, wm_is_p99_latency"
+      />
+      <app-kpi-card
+        label="Active Services"
+        [valueText]="'—'"
+        unit=""
+        [subLabel]="
+          'Flows: ' +
+          (i2.flows ?? '—') +
+          '  REST: ' +
+          (i2.rest ?? '—') +
+          '  Schedulers: ' +
+          (i2.schedulers ?? '—')
+        "
+        accentColor="#0F6E56"
+        queryHint="wm_is_flow_service_count, wm_is_rest_api_count, wm_is_scheduler_jobs_active"
+      />
+      <app-kpi-card
+        label="JVM Heap"
+        [valueNumeric]="
+          i2.jvmHeapBytes != null ? i2.jvmHeapBytes / 1048576 : null
+        "
+        unit="MB"
+        [subLabel]="
+          'GC pause: ' +
+          (i2.jvmGcPauseMs != null ? (i2.jvmGcPauseMs | number : '1.0-1') + 'ms' : '—')
+        "
+        [progressRatio]="
+          i2.jvmHeapBytes != null ? i2.jvmHeapBytes / (512 * 1048576) : null
+        "
+        [tone]="isJvmTone(i2)"
+        accentColor="#534AB7"
+        queryHint="wm_is_jvm_heap_used_bytes, wm_is_jvm_gc_pause_ms"
+      />
+    </div>
+
+    <h2 class="sec-label">Universal Messaging (UM)</h2>
+    <div class="kpi-grid" *ngIf="umKpi$ | async as um" @kpiRow>
+      <app-kpi-card
+        label="Queue Depth"
+        [valueNumeric]="um.depth"
+        unit=""
+        [thresholdBreached]="
+          (um.depth ?? 0) > 800 || (um.depth ?? 0) > 1000
+        "
+        [subLabel]="
+          um.depth != null
+            ? (um.depth / 10 | number : '1.0-0') + '% of limit (1000)'
+            : ''
+        "
+        accentColor="#534AB7"
+        queryHint="wm_um_queue_depth — Current UM queue depth — alert fires at >1000"
+        (click)="drillUmDepth(um)"
+      />
+      <app-kpi-card
+        label="Consumer Lag"
+        [valueNumeric]="um.lag"
+        unit=""
+        [trendValue]="um.lagTrend"
+        [trendDirection]="trendDir(um.lagTrend)"
+        [trendLabel]="
+          um.lagTrend != null
+            ? (um.lagTrend >= 0 ? '+' : '') +
+              (um.lagTrend | number : '1.0-1') +
+              ' vs 15m'
+            : ''
+        "
+        trendGoodWhen="down"
+        accentColor="#854F0B"
+        queryHint="wm_um_consumer_lag — Message consumer lag — indicates backlog accumulation"
+        (click)="drillUmLag(um)"
+      />
+      <app-kpi-card
+        label="Messages Produced/s"
+        [valueNumeric]="um.producedPerS"
+        unit="/s"
+        accentColor="#0F6E56"
+        queryHint="wm_um_messages_produced — Rate of messages entering the UM broker"
+        (click)="drillUmProd(um)"
+      />
+      <app-kpi-card
+        label="Messages Consumed/s"
+        [valueNumeric]="um.consumedPerS"
+        unit="/s"
+        [subLabel]="
+          um.lagDelta != null
+            ? 'Lag delta: ' +
+              (um.lagDelta >= 0 ? '+' : '') +
+              (um.lagDelta | number : '1.2-2')
+            : ''
+        "
+        accentColor="#3B6D11"
+        queryHint="wm_um_messages_consumed — Rate of messages consumed — should match produced rate"
+        (click)="drillUmCons(um)"
+      />
+    </div>
+    <div class="kpi-grid" *ngIf="umKpiRow2$ | async as u2" @kpiRow>
+      <app-kpi-card
+        label="Channels & Subscribers"
+        [valueText]="'—'"
+        unit=""
+        [subLabel]="
+          'Channels: ' +
+          (u2.channels ?? '—') +
+          '  Durable: ' +
+          (u2.durable ?? '—') +
+          '  Connections: ' +
+          (u2.connections ?? '—')
+        "
+        [tone]="umConnTone(u2)"
+        accentColor="#534AB7"
+        queryHint="wm_um_channel_count, wm_um_durable_subscriber_count, wm_um_connection_count"
+      />
+      <app-kpi-card
+        label="Dead Letter Queue"
+        [valueNumeric]="u2.deadLetter"
+        unit=""
+        [subLabel]="
+          'TTL expired (5m): +' +
+          (u2.ttlExpired5m != null ? (u2.ttlExpired5m | number : '1.0-0') : '—')
+        "
+        [tone]="umDlTone(u2)"
+        [showPulse]="(u2.deadLetter ?? 0) > 100"
+        accentColor="#A32D2D"
+        queryHint="wm_um_dead_letter_count, increase(wm_um_message_ttl_expired[5m])"
+      />
+      <app-kpi-card
+        label="Throughput"
+        [valueNumeric]="u2.throughputBps != null ? u2.throughputBps / 1024 : null"
+        unit="KB/s"
+        [subLabel]="
+          'Reconnects (1h): ' +
+          (u2.reconnects1h != null ? (u2.reconnects1h | number : '1.0-0') : '—')
+        "
+        [tone]="umTpTone(u2)"
+        accentColor="#0F6E56"
+        queryHint="wm_um_throughput_bytes_per_sec, increase(wm_um_reconnect_attempts[1h])"
+      />
+      <app-kpi-card
+        label="UM JVM Heap"
+        [valueNumeric]="
+          u2.jvmHeapBytes != null ? u2.jvmHeapBytes / 1048576 : null
+        "
+        unit="MB"
+        [progressRatio]="
+          u2.jvmHeapBytes != null ? u2.jvmHeapBytes / (512 * 1048576) : null
+        "
+        [tone]="umJvmTone(u2)"
+        accentColor="#534AB7"
+        queryHint="wm_um_jvm_heap_used_bytes"
+      />
+    </div>
+
+    <h2 class="sec-label">Terracotta (TC)</h2>
+    <div class="kpi-grid" *ngIf="tcKpi$ | async as tc" @kpiRow>
+      <app-kpi-card
+        label="Cache Hit Ratio"
+        [valueNumeric]="tc.hitPct"
+        unit="%"
+        [thresholdBreached]="
+          (tc.hitPct ?? 100) < 70 || (tc.hitPct ?? 100) < 50
+        "
+        accentColor="#3B6D11"
+        queryHint="wm_tc_cache_hit_ratio — TC cache effectiveness — alert fires at <70%"
+        (click)="drillTcHit(tc)"
+      />
+      <app-kpi-card
+        label="Memory Used"
+        [valueNumeric]="tc.memoryMb"
+        unit="MB"
+        accentColor="#185FA5"
+        queryHint="wm_tc_memory_usage — Terracotta node memory consumption"
+        (click)="drillTcMem(tc)"
+      />
+      <app-kpi-card
+        label="Replication Latency"
+        [valueNumeric]="tc.replMs"
+        unit="ms"
+        [thresholdBreached]="
+          (tc.replMs ?? 0) > 100 || (tc.replMs ?? 0) > 500
+        "
+        accentColor="#854F0B"
+        queryHint="wm_tc_replication_latency — Inter-node replication latency — indicates cluster health"
+        (click)="drillTcRepl(tc)"
+      />
+      <app-kpi-card
+        label="Active Nodes"
+        [valueText]="tc.nodesLabel"
+        unit=""
+        [subLabel]="
+          tc.nodesDegraded > 0
+            ? tc.nodesDegraded + ' degraded'
+            : 'all healthy'
+        "
+        accentColor="#0F6E56"
+        queryHint="wm_tc_node_count — Number of Terracotta cluster nodes responding"
+      />
+    </div>
+    <div class="kpi-grid" *ngIf="tcKpiRow2$ | async as t2" @kpiRow>
+      <app-kpi-card
+        label="Evictions"
+        [valueNumeric]="t2.evictionTotal"
+        unit=""
+        [subLabel]="
+          'Rate: ' +
+          (t2.evictionRatePerS != null
+            ? (t2.evictionRatePerS | number : '1.1-1') + '/s'
+            : '—')
+        "
+        [tone]="tcEvTone(t2)"
+        accentColor="#854F0B"
+        queryHint="wm_tc_eviction_count, rate(wm_tc_eviction_count[5m])"
+      />
+      <app-kpi-card
+        label="Memory (3 tiers)"
+        [valueText]="'Heap / Offheap / Disk'"
+        unit=""
+        [miniBars]="tcMemoryBars(t2)"
+        accentColor="#185FA5"
+        queryHint="wm_tc_memory_usage, wm_tc_offheap_used_bytes, wm_tc_disk_used_bytes"
+      />
+      <app-kpi-card
+        label="Write Latency + GC"
+        [valueText]="
+          'Write: ' +
+          (t2.writeLatencyMs != null ? (t2.writeLatencyMs | number : '1.0-0') + 'ms' : '—') +
+          '  GC: ' +
+          (t2.gcPauseMs != null ? (t2.gcPauseMs | number : '1.0-0') + 'ms' : '—')
+        "
+        unit=""
+        [thresholdBreached]="
+          (t2.writeLatencyMs ?? 0) > 50 || (t2.gcPauseMs ?? 0) > 200
+        "
+        [tone]="
+          tcWriteTone(t2) !== 'none' || tcGcTone(t2) !== 'none' ? 'amber' : 'none'
+        "
+        accentColor="#0F6E56"
+        queryHint="wm_tc_write_latency_ms, wm_tc_gc_pause_ms"
+      />
+      <app-kpi-card
+        label="Client Connections"
+        [valueNumeric]="t2.clientConnections"
+        unit=""
+        [subLabel]="
+          'Node failovers (1h): ' +
+          (t2.failovers1h != null ? (t2.failovers1h | number : '1.0-0') : '—')
+        "
+        [showPulse]="tcFailoverPulse(t2)"
+        [tone]="tcFailoverPulse(t2) ? 'amber' : 'none'"
+        accentColor="#0F6E56"
+        queryHint="wm_tc_client_connection_count, increase(wm_tc_node_failover_count[1h])"
+      />
+    </div>
+
+    <ng-container *ngIf="chartsVm$ | async as ch">
+      <section class="dual wide">
+        <app-timeseries-chart
+          title="IS — Service invocation vs error trend (1h)"
+          [heightPx]="200"
+          [chartOption]="ch.dualOpt"
+          [loading]="!ch.dualOpt"
+          queryHint="wm_is_total_invocations + delta(errors)"
+        />
+      </section>
+      <div class="chart-row">
+        <app-timeseries-chart
+          title="IS — Latency over time"
+          [heightPx]="220"
+          [chartOption]="ch.latencyOpt"
+          [loading]="!ch.latencyOpt"
+          queryHint="wm_is_average_latency"
+        />
+        <app-timeseries-chart
+          title="UM — Produced vs Consumed"
+          [heightPx]="220"
+          [chartOption]="ch.umOpt"
+          [loading]="!ch.umOpt"
+          queryHint="wm_um_messages_produced, wm_um_messages_consumed"
+        />
+      </div>
+      <div class="chart-row">
+        <app-timeseries-chart
+          title="IS — Error rate (delta per 5m)"
+          [heightPx]="180"
+          [chartOption]="ch.errOpt"
+          [loading]="!ch.errOpt"
+          queryHint="delta(wm_is_total_errors[5m])"
+        />
+        <app-timeseries-chart
+          title="TC — Cache hit ratio trend"
+          [heightPx]="180"
+          [chartOption]="ch.tcHitOpt"
+          [loading]="!ch.tcHitOpt"
+          queryHint="wm_tc_cache_hit_ratio * 100"
+        />
+      </div>
+      <div class="chart-row">
+        <app-timeseries-chart
+          title="IS — Thread pool saturation"
+          [heightPx]="200"
+          [chartOption]="ch.poolOpt"
+          [loading]="!ch.poolOpt"
+          queryHint="wm_is_thread_pool_active, wm_is_thread_pool_max"
+        />
+        <app-timeseries-chart
+          title="UM — Dead letter + TTL expired"
+          [heightPx]="200"
+          [chartOption]="ch.umDlOpt"
+          [loading]="!ch.umDlOpt"
+          queryHint="wm_um_dead_letter_count, rate(wm_um_message_ttl_expired[5m])"
+        />
+      </div>
+      <div class="chart-row">
+        <app-timeseries-chart
+          title="TC — Write latency distribution"
+          [heightPx]="180"
+          [chartOption]="ch.tcWrOpt"
+          [loading]="!ch.tcWrOpt"
+          queryHint="wm_tc_write_latency_ms"
+        />
+        <app-timeseries-chart
+          title="IS — p50 / p95 / p99 latency comparison"
+          [heightPx]="220"
+          [chartOption]="ch.latCmpOpt"
+          [loading]="!ch.latCmpOpt"
+          queryHint="wm_is_average_latency, wm_is_p95_latency, wm_is_p99_latency"
+        />
+      </div>
+    </ng-container>
+
+    <div class="bottom-grid">
+      <app-tc-node-table [rows]="(tcRows$ | async) ?? []"></app-tc-node-table>
+      <app-um-queue-table [rows]="(umRows$ | async) ?? []"></app-um-queue-table>
+      <app-dashboard-alert-feed></app-dashboard-alert-feed>
+    </div>
+    <app-live-log-panel></app-live-log-panel>
+  </div>
+</div>
+
+<ng-container *ngIf="(drillOpen$ | async) === true">
+  <ng-container *ngIf="drillVm$ | async as dvm">
+    <app-metric-drill-down
+      *ngIf="dvm"
+      [opened]="true"
+      [titleText]="dvm.ctx.titleText"
+      [componentBadge]="dvm.ctx.componentBadge"
+      [valueDisplay]="dvm.ctx.valueDisplay"
+      [promql]="dvm.ctx.expr"
+      [chartOption]="dvm.option"
+      [loading]="dvm.loading"
+      [stats]="dvm.stats"
+      [crossings]="dvm.crossings"
+      [thresholdLabel]="dvm.ctx.thresholdLabel ?? ''"
+      (closed)="closeDrill()"
+    />
+  </ng-container>
+</ng-container>

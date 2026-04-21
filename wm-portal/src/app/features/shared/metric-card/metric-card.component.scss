@@ -1,0 +1,43 @@
+.metric-card {
+  height: 100%;
+}
+
+.metric-name {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.metric-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.metric-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.metric-unit {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.trend {
+  margin-left: auto;
+  font-size: 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.trend-up {
+  color: #2e7d32;
+}
+
+.trend-down {
+  color: #c62828;
+}
+
+.trend-flat {
+  color: #757575;
+}

@@ -1,0 +1,66 @@
+<div class="tbl-wrap">
+  <h3 class="tbl-title">UM — Queue snapshot</h3>
+  <table mat-table [dataSource]="sorted()" class="mat-elevation-z0">
+    <ng-container matColumnDef="name">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        (click)="onSort('name')"
+        class="sortable"
+      >
+        Queue name
+      </th>
+      <td mat-cell *matCellDef="let r">{{ r.name }}</td>
+    </ng-container>
+    <ng-container matColumnDef="depth">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        (click)="onSort('depth')"
+        class="sortable"
+      >
+        Depth
+      </th>
+      <td mat-cell *matCellDef="let r">{{ r.depth }}</td>
+    </ng-container>
+    <ng-container matColumnDef="spark">
+      <th mat-header-cell *matHeaderCellDef>Depth trend</th>
+      <td mat-cell *matCellDef="let r">
+        <svg class="spark" viewBox="0 0 100 20" *ngIf="r.spark.length">
+          <polyline
+            fill="none"
+            stroke="#534ab7"
+            stroke-width="1.2"
+            [attr.points]="sparkPoly(r.spark)"
+          />
+        </svg>
+        <span *ngIf="!r.spark.length" class="muted">—</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="lag">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        (click)="onSort('lag')"
+        class="sortable"
+      >
+        Consumer lag
+      </th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.lag != null ? (r.lag | number : '1.0-1') : '—' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="state">
+      <th mat-header-cell *matHeaderCellDef>State</th>
+      <td mat-cell *matCellDef="let r">
+        <span class="st" [ngClass]="r.state.toLowerCase()">{{ r.state }}</span>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr
+      mat-row
+      *matRowDef="let row; columns: displayedColumns; trackBy: rowTrackBy"
+      class="data-row"
+    ></tr>
+  </table>
+</div>

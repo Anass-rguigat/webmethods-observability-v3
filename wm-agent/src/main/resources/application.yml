@@ -1,0 +1,47 @@
+server:
+  port: 8085
+spring:
+  application:
+    name: wm-agent
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,metrics
+wm:
+  agent:
+    # Backend URL: production sets WM_BACKEND_URL or WM_AGENT_BACKEND_URL only (no code change).
+    backend-url: ${WM_BACKEND_URL:${WM_AGENT_BACKEND_URL:http://wm-backend:8090}}
+    environment: ${WM_ENVIRONMENT:${WM_ENV:dev}}
+    jmx:
+      targets:
+        - name: is
+          host: ${WM_IS_JMX_HOST:${WM_AGENT_JMX_IS_HOST:wm-is-simulator}}
+          port: ${WM_IS_JMX_PORT:${WM_AGENT_JMX_IS_PORT:9010}}
+          object-name: ${WM_IS_JMX_OBJECT_NAME:${WM_AGENT_JMX_IS_OBJECT_NAME:com.wm:type=IntegrationServer}}
+        - name: um
+          host: ${WM_UM_JMX_HOST:${WM_AGENT_JMX_UM_HOST:wm-um-simulator}}
+          port: ${WM_UM_JMX_PORT:${WM_AGENT_JMX_UM_PORT:9011}}
+          object-name: ${WM_UM_JMX_OBJECT_NAME:${WM_AGENT_JMX_UM_OBJECT_NAME:com.wm:type=Broker}}
+        - name: tc
+          host: ${WM_TC_JMX_HOST:${WM_AGENT_JMX_TC_HOST:wm-tc-simulator}}
+          port: ${WM_TC_JMX_PORT:${WM_AGENT_JMX_TC_PORT:9012}}
+          object-name: ${WM_TC_JMX_OBJECT_NAME:${WM_AGENT_JMX_TC_OBJECT_NAME:com.wm:type=TerracottaCluster}}
+      is-attributes: ${WM_IS_JMX_ATTRIBUTES:ActiveSessions,ThreadPoolSize,QueueDepth,TotalInvocations,TotalErrors,AverageLatency,CpuUsagePercent,MemoryUsageMb,ActiveServicesCount,ThreadPoolActive,ThreadPoolMax,ThreadPoolQueued,ServiceTimeoutCount,P95Latency,P99Latency,FlowServiceCount,RestApiCount,SchedulerJobsActive,JvmHeapUsedBytes,JvmGcPauseMs,DiskIoBytes}
+      um-attributes: ${WM_UM_JMX_ATTRIBUTES:QueueDepth,MessagesPending,MessagesProduced,MessagesConsumed,ConsumerLag,ChannelCount,DurableSubscriberCount,ConnectionCount,MessageTtlExpired,DeadLetterCount,ThroughputBytesPerSec,ReconnectAttempts,JvmHeapUsedBytes}
+      tc-attributes: ${WM_TC_JMX_ATTRIBUTES:CacheHitRatio,MemoryUsage,ReplicationLatency,NodeCount,ClusterHealthPercent,EvictionCount,OffheapUsedBytes,DiskUsedBytes,ClientConnectionCount,GcPauseMs,NodeFailoverCount,WriteLatencyMs}
+    tailer:
+      targets:
+        - name: is-server
+          path: ${WM_IS_LOG_PATH:/var/log/wm-is/server.log}
+          type: IS
+          poll-interval-ms: ${WM_IS_POLL_MS:2000}
+        - name: um-server
+          path: ${WM_UM_LOG_PATH:/var/log/wm-um/server.log}
+          type: UM
+          poll-interval-ms: ${WM_UM_POLL_MS:2000}
+        - name: tc-server
+          path: ${WM_TC_LOG_PATH:/var/log/wm-tc/server.log}
+          type: TC
+          poll-interval-ms: ${WM_TC_POLL_MS:3000}
+      offset-store-path: ${WM_OFFSET_PATH:/var/lib/wm-agent/offsets.json}

@@ -1,0 +1,126 @@
+.sidebar {
+  width: 280px;
+  min-width: 280px;
+  border-right: 1px solid #1e293b;
+  background: #0b1220;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.25s ease, min-width 0.25s ease;
+}
+
+.sidebar.collapsed {
+  width: 48px;
+  min-width: 48px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.badge {
+  background: #334155;
+  border-radius: 10px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.list {
+  flex: 1;
+  overflow: auto;
+  padding: 8px;
+}
+
+.card {
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #0f172a;
+}
+
+.card[data-severity='CRITICAL'] {
+  border-left: 4px solid #dc2626;
+}
+
+.card[data-severity='HIGH'] {
+  border-left: 4px solid #ea580c;
+}
+
+.card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.card.critical-pulse {
+  animation: wm-critical-pulse 1s ease-in-out infinite;
+}
+
+@keyframes wm-critical-pulse {
+  0%,
+  100% {
+    border-color: rgba(220, 38, 38, 0.55);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.15);
+  }
+  50% {
+    border-color: rgba(220, 38, 38, 1);
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.critical-pulse {
+    animation: none;
+  }
+}
+
+.card-desc {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.35;
+  max-height: 3.9em;
+  overflow: hidden;
+}
+
+.metric {
+  margin: 8px 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.th {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.empty {
+  padding: 16px;
+  color: #64748b;
+  font-size: 13px;
+}

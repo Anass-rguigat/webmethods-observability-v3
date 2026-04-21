@@ -1,0 +1,47 @@
+<div
+  class="kpi-card"
+  [class.loading]="loading"
+  [class.threshold]="thresholdBreached"
+  [class.tone-amber]="tone === 'amber'"
+  [class.tone-red]="tone === 'red'"
+  [style.border-left-color]="accentColor"
+>
+  <div class="kpi-skel" *ngIf="loading"></div>
+  <ng-container *ngIf="!loading">
+    <div class="kpi-label">{{ label }}</div>
+    <div class="kpi-value-row">
+      <span
+        class="kpi-num"
+        *ngIf="valueNumeric != null; else textVal"
+        [appCounterAnimation]="valueNumeric"
+        [counterDecimals]="unit === 'ms' || unit === '%' ? 1 : 0"
+      ></span>
+      <ng-template #textVal>
+        <span class="kpi-num">{{ valueText ?? '—' }}</span>
+      </ng-template>
+      <span class="kpi-unit" *ngIf="unit">{{ unit }}</span>
+      <mat-icon
+        class="hint"
+        [matTooltip]="queryHint || 'Metric'"
+        matTooltipShowDelay="200"
+        >info_outline</mat-icon>
+    </div>
+    <div class="kpi-sub" *ngIf="subLabel">{{ subLabel }}</div>
+    <mat-progress-bar
+      *ngIf="progressRatio != null"
+      mode="determinate"
+      [value]="progressPct()"
+      class="kpi-progress"
+    />
+    <div class="mini-bars" *ngIf="miniBars?.length">
+      <div class="mini-bar-row" *ngFor="let b of miniBars">
+        <span class="mini-lbl">{{ b.label }}</span>
+        <mat-progress-bar mode="determinate" [value]="b.ratio * 100" />
+      </div>
+    </div>
+    <div class="kpi-trend" *ngIf="trendLabel">
+      <mat-icon [style.color]="trendColor()">{{ trendIcon() }}</mat-icon>
+      <span [style.color]="trendColor()">{{ trendLabel }}</span>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,62 @@
+{
+  "uid": "wm-impact",
+  "title": "webMethods - What is the business impact?",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Impact interpretation",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 3 },
+      "options": { "mode": "markdown", "content": "This view translates technical failures into **affected requests**, impacted service families, and likely business consequences." }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Affected requests (5m)",
+      "gridPos": { "x": 0, "y": 3, "w": 6, "h": 4 },
+      "targets": [{ "expr": "sum(count_over_time({app=\"wm-observability\",level=\"ERROR\"}[5m]))", "refId": "A", "datasource": { "type": "loki", "uid": "loki" } }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Failed request flows",
+      "gridPos": { "x": 6, "y": 3, "w": 6, "h": 4 },
+      "targets": [{ "expr": "sum(count_over_time({app=\"wm-observability\",level=\"ERROR\"}[5m]))", "refId": "A", "datasource": { "type": "loki", "uid": "loki" } }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Affected requests per minute",
+      "gridPos": { "x": 12, "y": 3, "w": 12, "h": 4 },
+      "targets": [{ "expr": "sum(count_over_time({app=\"wm-observability\",level=\"ERROR\"}[1m]))", "refId": "A", "datasource": { "type": "loki", "uid": "loki" } }]
+    },
+    {
+      "id": 5,
+      "type": "barchart",
+      "title": "Requests affected by service family",
+      "gridPos": { "x": 0, "y": 7, "w": 12, "h": 8 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [{ "expr": "sum by (source) (count_over_time({app=\"wm-observability\",level=\"ERROR\"}[15m]))", "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "queryType": "instant" }]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Impacted services and estimated revenue impact",
+      "gridPos": { "x": 12, "y": 7, "w": 12, "h": 8 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [{ "expr": "sum by (source) (count_over_time({app=\"wm-observability\",level=\"ERROR\"}[15m]))", "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "queryType": "instant" }]
+    },
+    {
+      "id": 7,
+      "type": "logs",
+      "title": "Business errors only",
+      "gridPos": { "x": 0, "y": 15, "w": 24, "h": 9 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [{ "expr": "{app=\"wm-observability\",level=\"ERROR\"}", "refId": "A", "datasource": { "type": "loki", "uid": "loki" } }]
+    }
+  ]
+}

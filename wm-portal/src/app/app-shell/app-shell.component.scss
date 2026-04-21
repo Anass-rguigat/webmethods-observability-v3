@@ -1,0 +1,119 @@
+.wm-global-loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  height: 3px;
+}
+
+.shell-container {
+  height: 100vh;
+}
+
+.shell-sidenav {
+  width: 240px;
+}
+
+.shell-container.compact .shell-sidenav {
+  width: 72px;
+}
+
+.shell-container.compact .nav-label,
+.shell-container.compact .brand {
+  display: none;
+}
+
+.brand {
+  display: block;
+  padding: 1rem 1rem 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.active-link {
+  background: rgba(25, 118, 210, 0.08);
+}
+
+.shell-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.critical-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  color: #fff;
+  background: #b91c1c;
+  animation: pulse-red 1s ease-in-out infinite;
+}
+
+.critical-bar.visible {
+  display: flex;
+}
+
+.critical-text {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.critical-count {
+  font-size: 12px;
+  opacity: 0.95;
+}
+
+.top-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.toolbar-title {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.menu-toggle {
+  margin-right: 0.25rem;
+}
+
+.avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.main-outlet {
+  flex: 1;
+  padding: 1rem 1.25rem 1.5rem;
+  box-sizing: border-box;
+}
+
+@keyframes pulse-red {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}

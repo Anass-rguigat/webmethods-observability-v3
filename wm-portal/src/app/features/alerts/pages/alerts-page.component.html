@@ -1,0 +1,138 @@
+<div class="alerts-page">
+  <header class="page-head">
+    <h1>Alert Center</h1>
+  </header>
+
+  <section class="layout-grid">
+    <aside class="summary-col">
+      <div class="summary-grid">
+        <article class="sum-card total" [class.alert]="(historyStats24h()?.total ?? 0) > 0">
+          <h4>Events (24h)</h4>
+          <strong>{{ historyStats24h()?.total ?? 0 }}</strong>
+        </article>
+        <article class="sum-card critical" [class.alert]="(historyStats24h()?.critical ?? 0) > 0">
+          <h4>Critical (24h)</h4>
+          <strong>{{ historyStats24h()?.critical ?? 0 }}</strong>
+        </article>
+        <article class="sum-card high" [class.alert]="(historyStats24h()?.high ?? 0) > 0">
+          <h4>High (24h)</h4>
+          <strong>{{ historyStats24h()?.high ?? 0 }}</strong>
+        </article>
+        <article class="sum-card resolved">
+          <h4>Resolved (24h)</h4>
+          <strong>{{ historyStats24h()?.resolved ?? 0 }}</strong>
+        </article>
+        <article class="sum-card warning">
+          <h4>Active firing (AM)</h4>
+          <strong>{{ amSummary().total }}</strong>
+          <div class="sub">Critical {{ amSummary().critical }} · High {{ amSummary().high }} · Warn {{ amSummary().warning }}</div>
+        </article>
+      </div>
+    </aside>
+
+    <main class="feed-col">
+      <header class="col-head">
+        <h2>Active Alerts</h2>
+        <span class="live-inline">
+          <span class="live-dot" [class]="liveIndicatorClass()"></span>
+          {{ connected() ? 'Live' : 'Reconnecting' }}
+        </span>
+      </header>
+      <div class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>Severity</mat-label>
+          <mat-select [formControl]="severityFc">
+            <mat-option value="all">All</mat-option>
+            <mat-option value="critical">Critical</mat-option>
+            <mat-option value="high">High</mat-option>
+            <mat-option value="warning">Warning</mat-option>
+            <mat-option value="info">Info</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select [formControl]="statusFc">
+            <mat-option value="all">All</mat-option>
+            <mat-option value="FIRING">FIRING</mat-option>
+            <mat-option value="RESOLVED">RESOLVED</mat-option>
+            <mat-option value="SILENCED">SILENCED</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="search">
+          <mat-label>Search alert name</mat-label>
+          <input matInput [formControl]="nameFc" />
+        </mat-form-field>
+      </div>
+
+      <div class="feed-list">
+        <article
+          class="feed-row"
+          *ngFor="let alert of filteredAlerts(); trackBy: trackByAlert"
+          [class.critical]="alert.severity.toLowerCase() === 'critical'"
+          [class.high]="alert.severity.toLowerCase() === 'high'"
+          [class.warning]="alert.severity.toLowerCase() === 'warning'"
+          [class.info]="alert.severity.toLowerCase() === 'info'"
+          [class.resolved]="alert.status.toUpperCase() === 'RESOLVED'"
+          [class.firing]="alert.status.toUpperCase() === 'FIRING'"
+        >
+          <div class="row-main">
+            <div class="row-top">
+              <span class="badge sev">{{ alert.severity | uppercase }}</span>
+              <strong>{{ alert.alertname }}</strong>
+              <span class="badge status">{{ displayState(alert) }}</span>
+            </div>
+            <p class="summary">{{ alert.summary }}</p>
+            <div class="row-bottom">
+              <span>started {{ startedRelative(alert) }}</span>
+              <span class="duration">{{ durationBadge(alert) }}</span>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button mat-flat-button color="primary" type="button" (click)="openLogsForAlert(alert)">
+              View logs
+            </button>
+            <button mat-stroked-button type="button" (click)="silence(alert, 30)">
+              Silence 30m
+            </button>
+            <button mat-stroked-button type="button" (click)="silence(alert, 60)">
+              Silence 1h
+            </button>
+            <button mat-stroked-button type="button" (click)="silence(alert, 240)">
+              Silence 4h
+            </button>
+            <button mat-button type="button" (click)="openDetails(alert)">Details</button>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <aside class="history-col">
+      <header class="col-head">
+        <h2>Alert History (last 24h)</h2>
+        <button mat-button type="button" (click)="exportCsv()">Download CSV</button>
+      </header>
+      <cdk-virtual-scroll-viewport itemSize="56" class="timeline">
+        <div class="timeline-row" *cdkVirtualFor="let item of history()">
+          <span class="time">{{ item.receivedAt | date: 'shortTime' }}</span>
+          <span class="name">{{ item.alertname }}</span>
+          <span class="dot" [class]="item.severity.toLowerCase()"></span>
+          <span class="state">{{ displayState(item) }}</span>
+        </div>
+      </cdk-virtual-scroll-viewport>
+    </aside>
+  </section>
+
+  <section class="detail-drawer" *ngIf="selected() as selectedAlert">
+    <header>
+      <h3>{{ selectedAlert.alertname }}</h3>
+      <button mat-icon-button type="button" (click)="closeDetails()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+    <p>{{ selectedAlert.summary }}</p>
+    <p>Severity: {{ selectedAlert.severity | uppercase }}</p>
+    <p>Status: {{ selectedAlert.status | uppercase }}</p>
+    <p>Started: {{ selectedAlert.startsAt | date: 'medium' }}</p>
+    <p>Received: {{ selectedAlert.receivedAt | date: 'medium' }}</p>
+  </section>
+</div>

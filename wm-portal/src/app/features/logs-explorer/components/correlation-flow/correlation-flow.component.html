@@ -1,0 +1,41 @@
+<div class="wrap">
+  <div *ngIf="!correlationId" class="empty">No correlation data</div>
+  <mat-progress-spinner
+    *ngIf="correlationId && loading"
+    diameter="36"
+    mode="indeterminate"
+  ></mat-progress-spinner>
+  <div *ngIf="correlationId && !loading && !flow" class="empty">
+    No correlation data for this id.
+  </div>
+  <div *ngIf="flow as f" class="flow">
+    <div class="timeline">
+      <div *ngFor="let h of f.hops; trackBy: trackHop" class="hop" [style.border-left-color]="levelColor(h.level)">
+        <div class="hop-top">
+          <span class="badge">{{ h.service }}</span>
+          <span class="ts">{{ h.timestamp | date : 'HH:mm:ss.SSS' }}</span>
+          <span class="dur" *ngIf="h.durationMs">{{ h.durationMs }}ms</span>
+        </div>
+        <div class="hop-mid">{{ h.rawMessage || '—' }}</div>
+        <div class="hop-bot">
+          <span class="chip">{{ h.status }}</span>
+          <div *ngIf="h.level === 'ERROR' && h.errorMessage" class="err">
+            {{ h.errorMessage }}
+          </div>
+        </div>
+        <div *ngIf="f.failurePoint === h.service && f.hasErrors" class="fail">
+          Failure point
+        </div>
+      </div>
+    </div>
+    <div class="summary">
+      <div>Hops: {{ f.hopCount }}</div>
+      <div>Duration: {{ f.totalDurationMs }}ms</div>
+      <div>Status: {{ f.overallStatus }}</div>
+      <div>Root cause: {{ f.rootCause || '—' }}</div>
+      <button mat-stroked-button type="button" (click)="filterAll()">
+        View all related logs
+      </button>
+    </div>
+  </div>
+</div>

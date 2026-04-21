@@ -1,0 +1,45 @@
+/* You can add global styles to this file, and also import other style files */
+@import './styles/tokens';
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+@import './styles/dashboard-tokens';
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--wm-font-sans);
+  background: var(--wm-bg-primary);
+  color: var(--wm-text-primary);
+  transition: background-color var(--wm-transition), color var(--wm-transition);
+}
+
+.wm-snack-success .mat-mdc-snack-bar-label,
+.wm-snack-success .mdc-snackbar__surface {
+  background-color: #1b5e20;
+  color: #fff;
+}
+
+.wm-snack-error .mat-mdc-snack-bar-label,
+.wm-snack-error .mdc-snackbar__surface {
+  background-color: #b71c1c;
+  color: #fff;
+}
+
+.wm-snack-warning .mat-mdc-snack-bar-label,
+.wm-snack-warning .mdc-snackbar__surface {
+  background-color: #e65100;
+  color: #fff;
+}
+
+.wm-alert-toast-panel .mdc-snackbar__surface {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.wm-snack-critical .mat-mdc-snack-bar-label,
+.wm-snack-critical .mdc-snackbar__surface {
+  background-color: #7f1d1d !important;
+  color: #fff !important;
+  border: 2px solid #fecaca !important;
+}

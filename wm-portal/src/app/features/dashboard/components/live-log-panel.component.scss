@@ -1,0 +1,169 @@
+.live-log {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.head-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pill.err {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.pill.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pill.to {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.pill.dl {
+  background: #fecaca;
+  color: #7f1d1d;
+}
+
+.panel {
+  margin-top: 8px;
+  border: 1px solid var(--dash-card-border);
+  border-radius: 10px;
+  background: var(--dash-card-bg);
+  height: 400px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--dash-card-border);
+}
+
+.lbl {
+  font-size: 11px;
+  color: var(--dash-muted);
+}
+
+.tog mat-button-toggle {
+  font-size: 11px;
+}
+
+.tog.wide {
+  flex-wrap: wrap;
+}
+
+.search {
+  flex: 1 1 180px;
+  min-width: 160px;
+  font-size: 12px;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--dash-card-border);
+}
+
+.viewport {
+  flex: 1;
+  min-height: 0;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 72px 40px 52px 88px 72px 1fr;
+  gap: 6px;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 11px;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+}
+
+.log-row.err {
+  background: #fef2f2;
+}
+
+.log-row.timeout {
+  background: #fffbeb;
+}
+
+.c.msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c.src {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.c.src.um {
+  color: #7c3aed;
+}
+
+.c.src.tc {
+  color: #0d9488;
+}
+
+.c.lvl {
+  font-weight: 600;
+}
+
+.detail {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: min(480px, 92vw);
+  max-height: 55%;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  padding: 8px;
+  z-index: 5;
+}
+
+.detail header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+.detail pre {
+  max-height: 220px;
+  overflow: auto;
+  font-size: 11px;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.panel {
+  position: relative;
+}

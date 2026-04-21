@@ -1,0 +1,28 @@
+server:
+  port: 8090
+
+jwt:
+  secret: ${JWT_SECRET:wm-observability-dev-jwt-hs256-key-at-least-256-bits-long-for-hmac-sha-256}
+
+spring:
+  application:
+    name: wm-backend
+  datasource:
+    url: jdbc:h2:mem:alertsdb
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+wm:
+  backend:
+    loki-url: ${LOKI_URL:${WM_BACKEND_LOKI_URL:http://loki:3100}}
+    alertmanager-url: ${WM_BACKEND_ALERTMANAGER_URL:http://alertmanager:9093}

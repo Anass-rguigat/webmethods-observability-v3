@@ -1,0 +1,16 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 320px;
+}
+
+.full {
+  width: 100%;
+}
+
+.muted {
+  margin-top: 0;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 0.9rem;
+}

@@ -1,0 +1,301 @@
+# webmethods-observability-v2 — production-oriented local stack (health checks, volumes, ordered startup).
+# Run from repo root: ./run-all.sh  (builds Java modules, then compose from ./docker).
+
+networks:
+  wm-net:
+    driver: bridge
+
+volumes:
+  wm-is-logs:
+  wm-um-logs:
+  wm-tc-logs:
+  wm-agent-data:
+  prometheus-data:
+  loki-data:
+  grafana-data:
+  tempo-data:
+
+services:
+
+  wm-is-simulator:
+    build:
+      context: ../wm-is-simulator
+      dockerfile: Dockerfile
+    image: wm-is-simulator:local
+    container_name: wm-is-simulator
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+      - "9010:9010"
+    environment:
+      - WM_ENV=dev
+      - WM_HOST=wm-is-simulator
+      - JAVA_TOOL_OPTIONS=-Djava.rmi.server.hostname=wm-is-simulator -Dcom.sun.jndi.rmi.object.trustURLCodebase=false
+    volumes:
+      - wm-is-logs:/var/log/wm-is
+    networks: [wm-net]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  wm-um-simulator:
+    build:
+      context: ../wm-um-simulator
+      dockerfile: Dockerfile
+    image: wm-um-simulator:local
+    container_name: wm-um-simulator
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+      - "9011:9011"
+    environment:
+      - WM_ENV=dev
+      - WM_HOST=wm-um-simulator
+      - JAVA_TOOL_OPTIONS=-Djava.rmi.server.hostname=wm-um-simulator
+    volumes:
+      - wm-um-logs:/var/log/wm-um
+    networks: [wm-net]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  wm-tc-simulator:
+    build:
+      context: ../wm-tc-simulator
+      dockerfile: Dockerfile
+    image: wm-tc-simulator:local
+    container_name: wm-tc-simulator
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+      - "9012:9012"
+    environment:
+      - WM_ENV=dev
+      - WM_HOST=wm-tc-simulator
+      - JAVA_TOOL_OPTIONS=-Djava.rmi.server.hostname=wm-tc-simulator
+    volumes:
+      - wm-tc-logs:/var/log/wm-tc
+    networks: [wm-net]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  loki:
+    image: grafana/loki:2.9.4
+    container_name: loki
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki/loki-config.yaml:/etc/loki/local-config.yaml:ro
+      - loki-data:/loki
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    networks: [wm-net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3100/loki/api/v1/status/buildinfo"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 45s
+
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=14d"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    networks: [wm-net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9090/-/healthy"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: alertmanager
+    restart: unless-stopped
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-http://example.com/slack-webhook}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_USER: ${SMTP_USER:-user@example.com}
+      SMTP_PASS: ${SMTP_PASS:-app-password}
+      ALERT_EMAIL: ${ALERT_EMAIL:-team@company.com}
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml"]
+    networks: [wm-net]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9093/api/v2/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  tempo:
+    image: grafana/tempo:2.4.1
+    container_name: tempo
+    restart: unless-stopped
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "3200:3200"
+    volumes:
+      - ./tempo/tempo.yml:/etc/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    command: ["-config.file=/etc/tempo.yaml"]
+    networks: [wm-net]
+
+  wm-backend:
+    build:
+      context: ../wm-backend
+      dockerfile: Dockerfile
+    image: wm-backend:local
+    container_name: wm-backend
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      - WM_ENV=dev
+      - WM_REGION=local
+      - LOKI_URL=http://loki:3100
+      - WM_BACKEND_LOKI_URL=${WM_BACKEND_LOKI_URL:-http://loki:3100}
+      - WM_BACKEND_ALERTMANAGER_URL=${WM_BACKEND_ALERTMANAGER_URL:-http://alertmanager:9093}
+      - JWT_SECRET=${JWT_SECRET:-wm-observability-dev-jwt-hs256-key-at-least-256-bits-long-for-hmac-sha-256}
+    networks: [wm-net]
+    depends_on:
+      loki:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8090/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  wm-agent:
+    build:
+      context: ../wm-agent
+      dockerfile: Dockerfile
+    image: wm-agent:local
+    container_name: wm-agent
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    environment:
+      - WM_ENV=dev
+      - WM_ENVIRONMENT=${WM_ENV:-dev}
+      - WM_AGENT_BACKEND_URL=${WM_AGENT_BACKEND_URL:-http://wm-backend:8090}
+      - WM_BACKEND_URL=${WM_BACKEND_URL:-http://wm-backend:8090}
+      - WM_IS_LOG_PATH=/var/log/wm-is/server.log
+      - WM_UM_LOG_PATH=/var/log/wm-um/server.log
+      - WM_TC_LOG_PATH=/var/log/wm-tc/server.log
+      - WM_OFFSET_PATH=/var/lib/wm-agent/offsets.json
+      - WM_IS_JMX_HOST=${WM_IS_JMX_HOST:-wm-is-simulator}
+      - WM_IS_JMX_PORT=${WM_IS_JMX_PORT:-9010}
+      - WM_UM_JMX_HOST=${WM_UM_JMX_HOST:-wm-um-simulator}
+      - WM_UM_JMX_PORT=${WM_UM_JMX_PORT:-9011}
+      - WM_TC_JMX_HOST=${WM_TC_JMX_HOST:-wm-tc-simulator}
+      - WM_TC_JMX_PORT=${WM_TC_JMX_PORT:-9012}
+    volumes:
+      - wm-is-logs:/var/log/wm-is:ro
+      - wm-um-logs:/var/log/wm-um:ro
+      - wm-tc-logs:/var/log/wm-tc:ro
+      - wm-agent-data:/var/lib/wm-agent
+    networks: [wm-net]
+    depends_on:
+      wm-is-simulator:
+        condition: service_healthy
+      wm-um-simulator:
+        condition: service_healthy
+      wm-tc-simulator:
+        condition: service_healthy
+      wm-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8085/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+      - GF_ALERTING_ENABLED=true
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    networks: [wm-net]
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      tempo:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  wm-portal:
+    build:
+      context: ../wm-portal
+      dockerfile: Dockerfile
+    image: wm-portal:local
+    container_name: wm-portal
+    restart: unless-stopped
+    ports:
+      - "${ANGULAR_PORT:-4200}:8080"
+    networks: [wm-net]
+    depends_on:
+      wm-backend:
+        condition: service_healthy
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      alertmanager:
+        condition: service_healthy
+      tempo:
+        condition: service_started
+      grafana:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s

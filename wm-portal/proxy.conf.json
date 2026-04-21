@@ -1,0 +1,36 @@
+{
+  "/api": {
+    "target": "http://localhost:8090",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/prom": {
+    "target": "http://localhost:9090",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/prom": ""
+    }
+  },
+  "/loki": {
+    "target": "http://localhost:3100",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/am": {
+    "target": "http://localhost:9093",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/am": ""
+    }
+  },
+  "/tempo": {
+    "target": "http://localhost:3200",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/tempo": ""
+    }
+  }
+}

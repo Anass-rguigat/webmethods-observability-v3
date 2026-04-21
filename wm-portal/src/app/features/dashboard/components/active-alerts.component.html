@@ -1,0 +1,53 @@
+<div class="alerts-wrap">
+  <ng-container *ngIf="alerts$ | async as alerts">
+    <h3 class="tbl-title">
+      Active alerts
+      <span class="badge">{{ alerts.length }}</span>
+    </h3>
+    <div class="empty" *ngIf="alerts.length === 0">
+      <mat-icon>check_circle</mat-icon>
+      <p>No active alerts</p>
+    </div>
+    <table
+      mat-table
+      [dataSource]="alerts"
+      *ngIf="alerts.length"
+      class="mat-elevation-z0"
+    >
+      <ng-container matColumnDef="sev">
+        <th mat-header-cell *matHeaderCellDef>Severity</th>
+        <td mat-cell *matCellDef="let a">
+          <span class="sev" [ngClass]="severityClass(a.severity)">{{
+            a.severity | uppercase
+          }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Alert</th>
+        <td mat-cell *matCellDef="let a">{{ a.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="since">
+        <th mat-header-cell *matHeaderCellDef>Since</th>
+        <td mat-cell *matCellDef="let a">{{ a.startsAt | date : 'short' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="dur">
+        <th mat-header-cell *matHeaderCellDef>Duration</th>
+        <td mat-cell *matCellDef="let a">{{ duration(a) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="act">
+        <th mat-header-cell *matHeaderCellDef>Action</th>
+        <td mat-cell *matCellDef="let a">
+          <button mat-stroked-button type="button" (click)="silence(a)">
+            Silence 1h
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="cols"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: cols; trackBy: trackBy"
+        [ngClass]="'row-' + severityClass(row.severity)"
+      ></tr>
+    </table>
+  </ng-container>
+</div>

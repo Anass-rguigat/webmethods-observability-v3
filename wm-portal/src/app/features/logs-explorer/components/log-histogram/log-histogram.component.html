@@ -1,0 +1,14 @@
+<div class="hist">
+  <div class="skel" *ngIf="loading">
+    <wm-skeleton [count]="1" height="160px" width="100%" [borderRadius]="8"></wm-skeleton>
+  </div>
+  <div
+    *ngIf="!loading && chartOption"
+    echarts
+    [options]="chartOption"
+    [merge]="chartOption"
+    [style.height.px]="160"
+    (chartInit)="onInit($event)"
+  ></div>
+  <div *ngIf="!loading && !chartOption" class="empty">No histogram data</div>
+</div>

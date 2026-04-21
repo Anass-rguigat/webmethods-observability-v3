@@ -1,0 +1,88 @@
+<section class="live-log">
+  <button mat-stroked-button type="button" class="head-btn" (click)="toggleExpand()">
+    Live Logs
+    <span class="pill err" *ngIf="(errBadge$ | async) as e">{{ e }}</span>
+    <span class="pill warn" *ngIf="(warnBadge$ | async) as w">{{ w }}</span>
+    <mat-icon>{{ expanded ? 'expand_less' : 'expand_more' }}</mat-icon>
+  </button>
+
+  <div class="panel" *ngIf="expanded">
+    <div class="toolbar">
+      <span class="lbl">Source</span>
+      <mat-button-toggle-group [formControl]="sources" multiple class="tog">
+        <mat-button-toggle value="IS">IS</mat-button-toggle>
+        <mat-button-toggle value="UM">UM</mat-button-toggle>
+        <mat-button-toggle value="TC">TC</mat-button-toggle>
+      </mat-button-toggle-group>
+      <span class="lbl">Level</span>
+      <mat-button-toggle-group [formControl]="levels" multiple class="tog">
+        <mat-button-toggle value="INFO">INFO</mat-button-toggle>
+        <mat-button-toggle value="WARN">WARN</mat-button-toggle>
+        <mat-button-toggle value="ERROR">ERROR</mat-button-toggle>
+      </mat-button-toggle-group>
+      <span class="lbl">Status</span>
+      <mat-button-toggle-group [formControl]="statuses" multiple class="tog wide">
+        <mat-button-toggle value="SUCCESS">SUCCESS</mat-button-toggle>
+        <mat-button-toggle value="TIMEOUT">TIMEOUT</mat-button-toggle>
+        <mat-button-toggle value="ERROR">ERROR</mat-button-toggle>
+        <mat-button-toggle value="DEAD_LETTER">DL</mat-button-toggle>
+        <mat-button-toggle value="HIT">HIT</mat-button-toggle>
+        <mat-button-toggle value="MISS">MISS</mat-button-toggle>
+      </mat-button-toggle-group>
+      <mat-form-field appearance="outline" class="search">
+        <mat-label>Search</mat-label>
+        <input matInput [formControl]="searchFc" />
+      </mat-form-field>
+      <mat-slide-toggle [checked]="liveOn" (change)="toggleLive($event.checked)">Live</mat-slide-toggle>
+      <button mat-button type="button" [disabled]="!liveOn" (click)="setPaused(!paused)">
+        {{ paused ? 'Resume' : 'Pause' }}
+      </button>
+      <button mat-button type="button" (click)="clear()">Clear</button>
+      <button mat-button type="button" (click)="refreshOnce()">Refresh</button>
+    </div>
+
+    <div class="stats" *ngIf="stats$ | async as st">
+      <span>Total {{ st.total }}</span>
+      <span class="pill err">ERROR {{ st.err }}</span>
+      <span class="pill warn">WARN {{ st.warn }}</span>
+      <span class="pill to">TIMEOUT {{ st.timeout }}</span>
+      <span class="pill dl">DL {{ st.dl }}</span>
+    </div>
+
+    <cdk-virtual-scroll-viewport
+      *ngIf="rows$ | async as rows"
+      itemSize="28"
+      class="viewport"
+    >
+      <div
+        class="log-row"
+        *cdkVirtualFor="let r of rows"
+        [ngClass]="r.rowClass"
+        (click)="openRow(r)"
+      >
+        <span class="c t">{{ r.time }}</span>
+        <span
+          class="c src"
+          [class.um]="r.source === 'UM'"
+          [class.tc]="r.source === 'TC'"
+          >{{ r.source }}</span
+        >
+        <span class="c lvl">{{ r.level }}</span>
+        <span class="c st">{{ r.status }}</span>
+        <span class="c cid">{{ r.correlationId }}</span>
+        <span class="c msg">{{ r.message }}</span>
+      </div>
+    </cdk-virtual-scroll-viewport>
+
+    <div class="detail" *ngIf="selected as s">
+      <header>
+        <span>Log detail</span>
+        <button mat-icon-button type="button" (click)="closeDetail()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+      <pre>{{ fmtJson(s.raw) }}</pre>
+      <button mat-stroked-button [cdkCopyToClipboard]="s.raw">Copy</button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,134 @@
+<div class="logs-page">
+  <div class="filter-bar mat-elevation-z1">
+    <mat-form-field appearance="outline" class="field-source">
+      <mat-label>Source</mat-label>
+      <mat-select [formControl]="sourcesCtrl" multiple>
+        <mat-option *ngFor="let s of allSources" [value]="s">{{ s }}</mat-option>
+      </mat-select>
+      <mat-hint>All selected = entire platform</mat-hint>
+    </mat-form-field>
+
+    <button
+      mat-stroked-button
+      type="button"
+      class="btn-all-src"
+      (click)="selectAllSources()"
+    >
+      All sources
+    </button>
+
+    <mat-form-field appearance="outline" class="field-level">
+      <mat-label>Level</mat-label>
+      <mat-select [formControl]="levelCtrl">
+        <mat-option value="all">All</mat-option>
+        <mat-option value="INFO">INFO</mat-option>
+        <mat-option value="WARN">WARN</mat-option>
+        <mat-option value="ERROR">ERROR</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="field-search">
+      <mat-label>Filter lines</mat-label>
+      <input matInput [formControl]="searchCtrl" autocomplete="off" />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <app-time-range-picker
+      class="time-picker"
+      (rangeChange)="onTimeRange($event)"
+    />
+
+    <mat-slide-toggle [formControl]="liveCtrl" color="accent" class="live-toggle">
+      Live tail
+    </mat-slide-toggle>
+
+    <span class="spacer"></span>
+
+    <button mat-flat-button color="primary" type="button" (click)="exportLogs()">
+      <mat-icon>download</mat-icon>
+      Export logs
+    </button>
+  </div>
+
+  <p class="error-banner" *ngIf="error() as err">{{ err }}</p>
+
+  <mat-sidenav-container class="drawer-wrap" [hasBackdrop]="true">
+    <mat-sidenav-content class="sidenav-content">
+      <div class="stats-bar">
+        <span class="stat-total">{{ stats().total }} lines</span>
+        <span class="pill pill-warn">{{ stats().warn }} WARN</span>
+        <span class="pill pill-err">{{ stats().err }} ERROR</span>
+        <span class="spacer"></span>
+        <span class="muted" *ngIf="loading()">Loading…</span>
+        <span class="muted" *ngIf="liveCtrl.value && tailPaused()">
+          Tail paused (scroll to bottom to resume)
+        </span>
+      </div>
+
+      <cdk-virtual-scroll-viewport
+        itemSize="28"
+        class="viewport"
+        minBufferPx="200"
+        maxBufferPx="400"
+      >
+        <div
+          *cdkVirtualFor="let row of displayRows(); trackBy: trackByKey"
+          class="log-row"
+          role="button"
+          tabindex="0"
+          (click)="onRowClick(row)"
+          (keyup.enter)="onRowClick(row)"
+          (keyup.space)="$event.preventDefault(); onRowClick(row)"
+        >
+          <span class="cell ts">{{ row.tsDisplay }}</span>
+          <span class="badge badge-src">{{ row.sourceLabel }}</span>
+          <span class="badge badge-lvl" [ngClass]="levelClass(row.levelLabel)">{{
+            row.levelLabel
+          }}</span>
+          <span
+            class="cell msg"
+            [innerHTML]="row.line | wmLogMessageHtml: searchQuery()"
+          ></span>
+        </div>
+      </cdk-virtual-scroll-viewport>
+    </mat-sidenav-content>
+
+    <mat-sidenav
+      #detail
+      position="end"
+      mode="over"
+      class="detail-panel"
+      [opened]="selected() !== null"
+      (closedStart)="clearSelected()"
+    >
+      <div class="detail-inner" *ngIf="selected() as row">
+        <div class="detail-head">
+          <h2 class="detail-title">Log detail</h2>
+          <button mat-icon-button type="button" aria-label="Close" (click)="clearSelected()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <button mat-stroked-button type="button" class="copy-btn" (click)="copyLine()">
+          <mat-icon>content_copy</mat-icon>
+          Copy to clipboard
+        </button>
+
+        <h3 class="subheading">Raw line</h3>
+        <pre class="raw-block">{{ row.line }}</pre>
+
+        <h3 class="subheading">Labels</h3>
+        <mat-chip-set class="chip-set">
+          <mat-chip *ngFor="let kv of chipEntries(row.labels)">
+            <strong>{{ kv.k }}</strong>: {{ kv.v }}
+          </mat-chip>
+        </mat-chip-set>
+
+        <ng-container *ngIf="parsedJson() as pj">
+          <h3 class="subheading">Parsed JSON</h3>
+          <pre class="json-block">{{ pj | json }}</pre>
+        </ng-container>
+      </div>
+    </mat-sidenav>
+  </mat-sidenav-container>
+</div>

@@ -1,0 +1,65 @@
+.toast {
+  min-width: 340px;
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #fff;
+  animation: slide-in-right 240ms ease-out;
+}
+
+.icon {
+  line-height: 1;
+  padding-top: 4px;
+}
+
+.svg-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.summary {
+  font-size: 13px;
+  opacity: 0.95;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.critical {
+  background: #b91c1c;
+}
+
+.warning {
+  background: #d97706;
+}
+
+.info {
+  background: #1d4ed8;
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

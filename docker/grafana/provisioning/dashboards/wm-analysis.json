@@ -1,0 +1,51 @@
+{
+  "uid": "wm-analysis",
+  "title": "webMethods - Why is it failing? (Root Cause)",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Top failing sources (error concentration)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [{ "expr": "sum by (source) (count_over_time({app=\"wm-observability\",level=\"ERROR\"}[30m]))", "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "queryType": "instant" }]
+    },
+    {
+      "id": 2,
+      "type": "piechart",
+      "title": "Error distribution by source",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [{ "expr": "sum by (source) (count_over_time({app=\"wm-observability\",level=\"ERROR\"}[30m]))", "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "queryType": "instant" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Error spikes with annotations",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum(count_over_time({app=\"wm-observability\",level=\"ERROR\"}[5m]))", "legendFormat": "Error volume", "refId": "A", "datasource": { "type": "loki", "uid": "loki" } }]
+    },
+    {
+      "id": 4,
+      "type": "logs",
+      "title": "Correlated error flows",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [{ "expr": "{app=\"wm-observability\",level=\"ERROR\"} |~ \"correlationId|WM-\"", "refId": "A", "datasource": { "type": "loki", "uid": "loki" } }]
+    },
+    {
+      "id": 5,
+      "type": "text",
+      "title": "How to investigate",
+      "gridPos": { "x": 0, "y": 16, "w": 24, "h": 6 },
+      "options": {
+        "mode": "markdown",
+        "content": "1. Find `correlationId` in an error row.\n2. Open Angular Logs Explorer and search by that id.\n3. Inspect IS -> UM -> TC flow in Correlation API.\n4. Check top error message concentration and impacted services."
+      }
+    }
+  ]
+}

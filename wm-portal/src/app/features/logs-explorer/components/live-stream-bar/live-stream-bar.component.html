@@ -1,0 +1,27 @@
+<div class="bar">
+  <button
+    mat-stroked-button
+    type="button"
+    class="live-toggle"
+    [class.live-on]="state.active"
+    (click)="toggleLive.emit()"
+  >
+    <span class="dot" [class.pulse]="state.active"></span>
+    {{ state.active ? 'LIVE' : 'PAUSED' }}
+  </button>
+  <span class="meta" *ngIf="state.active">
+    +{{ state.newSinceOpen }} new
+    <ng-container *ngIf="state.lastTickIso">
+      since {{ state.lastTickIso | date : 'HH:mm' }}
+    </ng-container>
+  </span>
+  <span class="spacer"></span>
+  <button
+    mat-button
+    type="button"
+    *ngIf="showScrollLatest"
+    (click)="scrollToLatest.emit()"
+  >
+    Scroll to latest
+  </button>
+</div>

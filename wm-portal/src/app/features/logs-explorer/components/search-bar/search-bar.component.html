@@ -1,0 +1,62 @@
+<div class="bar">
+  <div class="row1">
+    <mat-form-field class="qfield" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Query</mat-label>
+      <input
+        #qInput
+        matInput
+        class="mono"
+        [formControl]="form.controls.q"
+        (focus)="showHistory = true"
+        (blur)="showHistory = false"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <mat-hint>Datadog-style: service:"X" AND level:"ERROR"</mat-hint>
+    </mat-form-field>
+    <div class="history" *ngIf="showHistory && history.length">
+      <button type="button" mat-button *ngFor="let h of history" (mousedown)="pickHistory(h); $event.preventDefault()">
+        {{ h }}
+      </button>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="presets">
+      <button mat-button type="button" [class.active]="preset === '15m'" (click)="setPreset('15m')">15m</button>
+      <button mat-button type="button" [class.active]="preset === '1h'" (click)="setPreset('1h')">1h</button>
+      <button mat-button type="button" [class.active]="preset === '6h'" (click)="setPreset('6h')">6h</button>
+      <button mat-button type="button" [class.active]="preset === '24h'" (click)="setPreset('24h')">24h</button>
+    </div>
+    <div class="chips">
+      <span class="lbl">Source</span>
+      <button
+        mat-stroked-button
+        type="button"
+        *ngFor="let s of allSources"
+        [class.on]="sourceOn(s)"
+        (click)="toggleSource(s)"
+      >
+        {{ s }}
+      </button>
+      <span class="lbl">Level</span>
+      <button
+        mat-stroked-button
+        type="button"
+        *ngFor="let l of allLevels"
+        [class.on]="levelOn(l)"
+        [class.lv-info]="l === 'INFO'"
+        [class.lv-warn]="l === 'WARN'"
+        [class.lv-err]="l === 'ERROR'"
+        (click)="toggleLevel(l)"
+      >
+        {{ l }}
+      </button>
+    </div>
+    <span class="spacer"></span>
+    <button mat-flat-button color="primary" type="button" (click)="onSearch()">Search</button>
+    <button mat-button type="button" (click)="onClear()">Clear</button>
+  </div>
+  <div class="hints mono">
+    <button mat-button type="button" *ngFor="let h of hints" (click)="pickHint(h)">{{ h }}</button>
+  </div>
+</div>

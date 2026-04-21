@@ -1,0 +1,12 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: wm-backend-webhook
+    receivers:
+      - uid: wm-backend-webhook
+        type: webhook
+        settings:
+          url: http://wm-backend:8090/api/alerts/webhook
+          httpMethod: POST
+          maxAlerts: 0
+          title: "Grafana Alert"

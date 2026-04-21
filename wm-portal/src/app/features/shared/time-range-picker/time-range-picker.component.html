@@ -1,0 +1,10 @@
+<mat-form-field appearance="outline" subscriptSizing="dynamic" class="range-field">
+  <mat-label>Time range</mat-label>
+  <mat-select
+    [value]="selectedKey"
+    (selectionChange)="onPreset($event.value)"
+    panelWidth="auto"
+  >
+    <mat-option *ngFor="let p of presets" [value]="p.key">{{ p.label }}</mat-option>
+  </mat-select>
+</mat-form-field>

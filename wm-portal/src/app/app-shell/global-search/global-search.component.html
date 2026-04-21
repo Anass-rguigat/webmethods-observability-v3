@@ -1,0 +1,83 @@
+<div class="overlay" [class.open]="visible()">
+  <div class="backdrop" (click)="close()" aria-hidden="true"></div>
+  <div
+    class="panel"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture
+    role="dialog"
+    aria-modal="true"
+    aria-label="Global search"
+  >
+    <div class="head">
+      <mat-icon>search</mat-icon>
+      <input
+        #queryField
+        class="q"
+        type="search"
+        placeholder="Search logs, services, correlations…"
+        [formControl]="q"
+        autocomplete="off"
+      />
+      <button mat-icon-button type="button" (click)="close()" aria-label="Close">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    @if (loading()) {
+      <div class="hint muted">Searching…</div>
+    }
+    <div class="cols">
+      <section>
+        <h3>Logs</h3>
+        @if (!loading() && !logs().length && q.value) {
+          <div class="muted">No log hits</div>
+        }
+        <button
+          type="button"
+          class="row"
+          *ngFor="let row of logs(); let i = index; trackBy: trackLog"
+          [class.active]="isActive('log', i)"
+          (click)="pickLog(row)"
+        >
+          <span class="mono ts">{{ row.timestamp | date : 'HH:mm:ss' }}</span>
+          <span class="lvl">{{ row.level }}</span>
+          <span class="mono msg">{{ row.rawMessage | slice : 0 : 80 }}</span>
+        </button>
+      </section>
+      <section>
+        <h3>Services</h3>
+        @if (!loading() && !services().length && q.value) {
+          <div class="muted">—</div>
+        }
+        <button
+          type="button"
+          class="row"
+          *ngFor="let s of services(); let i = index; trackBy: trackStr"
+          [class.active]="isActive('svc', i)"
+          (click)="pickService(s)"
+        >
+          {{ s }}
+        </button>
+      </section>
+      <section>
+        <h3>Correlations</h3>
+        @if (!loading() && !correlations().length && q.value) {
+          <div class="muted">—</div>
+        }
+        <button
+          type="button"
+          class="row mono"
+          *ngFor="let c of correlations(); let i = index; trackBy: trackStr"
+          [class.active]="isActive('corr', i)"
+          (click)="pickCorr(c)"
+        >
+          {{ c }}
+        </button>
+      </section>
+    </div>
+    <div class="foot muted">
+      <span>↑↓ navigate</span>
+      <span>↵ open</span>
+      <span>Esc close</span>
+    </div>
+  </div>
+</div>

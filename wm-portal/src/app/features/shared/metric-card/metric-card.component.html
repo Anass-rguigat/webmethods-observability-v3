@@ -1,0 +1,16 @@
+<mat-card class="metric-card">
+  <mat-card-title class="metric-name">{{ name }}</mat-card-title>
+  <mat-card-content>
+    <div class="metric-row">
+      <span class="metric-value">{{ value }}</span>
+      <span class="metric-unit" *ngIf="unit">{{ unit }}</span>
+      <mat-icon class="trend trend-{{ trend }}" aria-hidden="true">{{
+        trend === 'up'
+          ? 'trending_up'
+          : trend === 'down'
+            ? 'trending_down'
+            : 'trending_flat'
+      }}</mat-icon>
+    </div>
+  </mat-card-content>
+</mat-card>

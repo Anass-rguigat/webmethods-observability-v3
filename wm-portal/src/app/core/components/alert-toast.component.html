@@ -1,0 +1,47 @@
+<div class="toast" [class]="severityClass">
+  <div class="icon" aria-hidden="true">
+    <svg
+      *ngIf="severityClass === 'critical'"
+      class="svg-icon"
+      viewBox="0 0 24 24"
+      focusable="false"
+    >
+      <path
+        fill="currentColor"
+        d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"
+      />
+    </svg>
+    <svg
+      *ngIf="severityClass === 'warning'"
+      class="svg-icon"
+      viewBox="0 0 24 24"
+      focusable="false"
+    >
+      <path
+        fill="currentColor"
+        d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"
+      />
+    </svg>
+    <svg
+      *ngIf="severityClass === 'info'"
+      class="svg-icon"
+      viewBox="0 0 24 24"
+      focusable="false"
+    >
+      <path
+        fill="currentColor"
+        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
+      />
+    </svg>
+  </div>
+  <div class="body">
+    <div class="title">{{ data.alert.alertname }}</div>
+    <div class="summary">{{ data.alert.summary }}</div>
+    <div class="actions">
+      <button mat-button type="button" (click)="dismiss()">Dismiss</button>
+      <button mat-button type="button" color="primary" (click)="viewDetails()">
+        View details
+      </button>
+    </div>
+  </div>
+</div>

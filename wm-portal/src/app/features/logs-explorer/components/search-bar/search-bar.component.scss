@@ -1,0 +1,121 @@
+.bar {
+  min-height: 64px;
+  padding: 8px 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  box-shadow: 0 1px 0 #1e293b;
+}
+
+.row1 {
+  position: relative;
+}
+
+.qfield {
+  width: 100%;
+}
+
+::ng-deep .qfield .mat-mdc-text-field-wrapper {
+  background: #1e293b;
+}
+
+::ng-deep .qfield .mdc-notched-outline__leading,
+::ng-deep .qfield .mdc-notched-outline__notch,
+::ng-deep .qfield .mdc-notched-outline__trailing {
+  border-color: #334155 !important;
+}
+
+::ng-deep .qfield .mat-mdc-input-element {
+  color: #f8fafc !important;
+}
+
+::ng-deep .qfield .mat-mdc-form-field-hint {
+  color: #94a3b8 !important;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.history {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: 4px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  z-index: 10;
+  max-height: 220px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.history button {
+  text-align: left !important;
+  justify-content: flex-start !important;
+  color: #e2e8f0 !important;
+}
+
+.row2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.presets button {
+  color: #94a3b8 !important;
+}
+
+.presets button.active {
+  color: #38bdf8 !important;
+  font-weight: 700;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lbl {
+  font-size: 11px;
+  color: #64748b;
+  margin-right: 4px;
+}
+
+.chips button.on {
+  border-color: #38bdf8 !important;
+  color: #e2e8f0 !important;
+}
+
+.lv-info.on {
+  background: rgba(56, 189, 248, 0.15);
+}
+.lv-warn.on {
+  background: rgba(251, 191, 36, 0.15);
+}
+.lv-err.on {
+  background: rgba(248, 113, 113, 0.15);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.hints button {
+  font-size: 11px !important;
+  min-width: 0 !important;
+  padding: 0 6px !important;
+  color: #64748b !important;
+}

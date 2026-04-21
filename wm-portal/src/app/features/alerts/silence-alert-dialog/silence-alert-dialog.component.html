@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>Silence alert</h2>
+
+<mat-dialog-content>
+  <p class="muted">Alert: <strong>{{ data.alert.name }}</strong></p>
+
+  <form [formGroup]="form" class="form">
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Duration</mat-label>
+      <mat-select formControlName="durationMs">
+        <mat-option *ngFor="let d of durations" [value]="d.ms">
+          {{ d.label }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Comment</mat-label>
+      <textarea
+        matInput
+        formControlName="comment"
+        rows="3"
+        placeholder="Reason for this silence (required)"
+      ></textarea>
+      <mat-error *ngIf="form.controls.comment.hasError('required')">
+        Comment is required
+      </mat-error>
+      <mat-error *ngIf="form.controls.comment.hasError('minlength')">
+        At least 3 characters
+      </mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()">Cancel</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="submit()"
+    [disabled]="submitting"
+  >
+    Silence
+  </button>
+</mat-dialog-actions>

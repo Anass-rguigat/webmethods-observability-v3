@@ -1,0 +1,56 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.badge-up {
+  background: rgba(46, 125, 50, 0.12);
+  color: #1b5e20;
+}
+
+.badge-up .dot {
+  background: #2e7d32;
+}
+
+.badge-down {
+  background: rgba(198, 40, 40, 0.12);
+  color: #b71c1c;
+}
+
+.badge-down .dot {
+  background: #c62828;
+}
+
+.badge-degraded {
+  background: rgba(245, 124, 0, 0.14);
+  color: #e65100;
+}
+
+.badge-degraded .dot {
+  background: #f57c00;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.65;
+  }
+}

@@ -1,0 +1,78 @@
+<div class="tbl-wrap">
+  <h3 class="tbl-title">TC — Node health matrix</h3>
+  <table mat-table [dataSource]="sorted()" class="mat-elevation-z0">
+    <ng-container matColumnDef="nodeId">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        (click)="onSort('nodeId')"
+        class="sortable"
+      >
+        Node ID
+      </th>
+      <td mat-cell *matCellDef="let r">{{ r.nodeId }}</td>
+    </ng-container>
+    <ng-container matColumnDef="status">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        (click)="onSort('status')"
+        class="sortable"
+      >
+        Status
+      </th>
+      <td mat-cell *matCellDef="let r">
+        <span class="st" [class]="r.status.toLowerCase()">{{ r.status }}</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="hitPct">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        (click)="onSort('hitPct')"
+        class="sortable"
+      >
+        Cache Hit %
+      </th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.hitPct != null ? (r.hitPct | number : '1.1-1') : '—' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="memMb">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        (click)="onSort('memMb')"
+        class="sortable"
+      >
+        Memory (MB)
+      </th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.memMb != null ? (r.memMb | number : '1.0-0') : '—' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="replMs">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        (click)="onSort('replMs')"
+        class="sortable"
+      >
+        Replication Lag
+      </th>
+      <td mat-cell *matCellDef="let r">
+        {{ r.replMs != null ? (r.replMs | number : '1.0-0') + ' ms' : '—' }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="lastSeen">
+      <th mat-header-cell *matHeaderCellDef>Last seen</th>
+      <td mat-cell *matCellDef="let r">{{ r.lastSeen }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr
+      mat-row
+      *matRowDef="let row; columns: displayedColumns; trackBy: rowTrackBy"
+      class="data-row"
+    ></tr>
+  </table>
+</div>

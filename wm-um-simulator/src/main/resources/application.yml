@@ -1,0 +1,17 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: wm-um-simulator
+  jmx:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,metrics
+wm:
+  simulator:
+    um:
+      log-path: /var/log/wm-um
+      jmx-port: 9011

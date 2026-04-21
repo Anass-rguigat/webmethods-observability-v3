@@ -1,0 +1,116 @@
+<div class="table-wrap" tabindex="-1">
+  <div class="toolbar">
+    <span class="count">{{ rows.length | number }} entries</span>
+    <span class="spacer"></span>
+    <button mat-stroked-button type="button" (click)="exportCsv()">Export CSV</button>
+    <button mat-stroked-button type="button" [matMenuTriggerFor]="colMenu">Columns</button>
+    <mat-menu #colMenu="matMenu">
+      <div mat-menu-item disabled>Visible columns</div>
+      <button
+        mat-menu-item
+        *ngFor="let c of allColumns; trackBy: trackCol"
+        (click)="$event.stopPropagation()"
+      >
+        <mat-checkbox
+          [checked]="colVisible(c)"
+          (change)="toggleColumn(c, $event.checked)"
+        >
+          {{ c }}
+        </mat-checkbox>
+      </button>
+    </mat-menu>
+    <button
+      mat-stroked-button
+      type="button"
+      [color]="errorFocus ? 'warn' : undefined"
+      (click)="errorFocusChange.emit(!errorFocus)"
+    >
+      Error focus
+    </button>
+    <button mat-icon-button type="button" (click)="shortcutsOpen.set(true)" aria-label="Keyboard shortcuts">
+      <mat-icon>keyboard</mat-icon>
+    </button>
+  </div>
+  <div *ngIf="errorFocus" class="banner">
+    Error focus — showing errors only ({{ rows.length }} shown).
+  </div>
+
+  <div *ngIf="loading && !rows.length" class="skel-block">
+    <wm-skeleton [count]="10" height="44px" width="100%" [borderRadius]="6"></wm-skeleton>
+  </div>
+
+  <div *ngIf="!loading && !rows.length" class="empty">
+    <mat-icon>search_off</mat-icon>
+    <div>No logs found — try adjusting filters</div>
+    <div class="hint">Try <code>level:"ERROR"</code> or narrow the time range.</div>
+  </div>
+  <cdk-virtual-scroll-viewport
+    *ngIf="rows.length"
+    class="viewport"
+    [itemSize]="itemSize"
+    (scrolledIndexChange)="onViewportScroll()"
+  >
+    <div
+      *cdkVirtualFor="let row of rows; trackBy: rowTrackBy; let i = index"
+      class="row-wrap"
+    >
+      <div [ngClass]="rowClass(row, i)" (click)="onRowClick(row)">
+        <div class="slow-dot" *ngIf="row.slowService"></div>
+        <button
+          mat-icon-button
+          type="button"
+          class="exp"
+          (click)="toggleExpand(row.id, $event)"
+        >
+          <mat-icon>{{ isExpanded(row.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+        <span class="col time mono" *ngIf="colVisible('time')">{{ row.timestamp | date : 'HH:mm:ss.SSS' }}</span>
+        <span class="col src" *ngIf="colVisible('source')">
+          <wm-source-badge [source]="row.source"></wm-source-badge>
+        </span>
+        <span class="col lvl" *ngIf="colVisible('level')">
+          <wm-level-badge [level]="row.level" [showIcon]="true"></wm-level-badge>
+        </span>
+        <span class="col svc" *ngIf="colVisible('service')" [matTooltip]="row.serviceName">{{
+          truncate(row.serviceName, 24)
+        }}</span>
+        <span
+          class="col corr mono"
+          *ngIf="colVisible('correlation')"
+          (click)="row.correlationId && onCorrClick(row.correlationId, $event)"
+        >
+          {{ truncate(row.correlationId || '—', 14) }}
+        </span>
+        <span class="col dur mono" *ngIf="colVisible('duration')" [ngClass]="durationClass(row.durationMs)">
+          {{ row.durationMs != null ? row.durationMs + 'ms' : '—' }}
+        </span>
+        <span class="col msg mono" *ngIf="colVisible('message')">{{ truncate(row.rawMessage, 120) }}</span>
+        <span class="chip-anomaly" *ngIf="row.anomalyFlag">ANOMALY</span>
+      </div>
+      <div class="raw-expand mono" *ngIf="isExpanded(row.id)">{{ row.line }}</div>
+    </div>
+  </cdk-virtual-scroll-viewport>
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+  <div class="shortcuts" *ngIf="shortcutsOpen()" (click)="shortcutsOpen.set(false)">
+    <div class="shortcuts-card" (click)="$event.stopPropagation()">
+      <div class="shortcuts-head">
+        <span>Keyboard shortcuts</span>
+        <button mat-icon-button type="button" (click)="shortcutsOpen.set(false)" aria-label="Close">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <table>
+        <tr><td>↑ / ↓</td><td>Move row focus</td></tr>
+        <tr><td>J / K</td><td>Move down / up (vi-style)</td></tr>
+        <tr><td>Enter / Space</td><td>Open log detail</td></tr>
+        <tr><td>Esc</td><td>Close detail (when open) or this panel</td></tr>
+        <tr><td>F</td><td>Toggle error focus</td></tr>
+        <tr><td>L</td><td>Toggle live stream</td></tr>
+        <tr><td>/</td><td>Focus search query</td></tr>
+        <tr><td>?</td><td>Show this help</td></tr>
+        <tr><td>Ctrl+K / ⌘K</td><td>Global search</td></tr>
+      </table>
+    </div>
+  </div>
+</div>

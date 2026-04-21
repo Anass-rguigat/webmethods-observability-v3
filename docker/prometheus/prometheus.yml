@@ -1,0 +1,66 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+
+scrape_configs:
+  - job_name: wm-backend
+    static_configs:
+      - targets:
+          - wm-backend:8090
+    metrics_path: /actuator/prometheus
+
+  - job_name: wm-agent
+    static_configs:
+      - targets:
+          - wm-agent:8085
+    metrics_path: /actuator/prometheus
+
+  - job_name: wm-is-simulator
+    static_configs:
+      - targets:
+          - wm-is-simulator:8081
+    metrics_path: /actuator/prometheus
+
+  - job_name: wm-um-simulator
+    static_configs:
+      - targets:
+          - wm-um-simulator:8082
+    metrics_path: /actuator/prometheus
+
+  - job_name: wm-tc-simulator
+    static_configs:
+      - targets:
+          - wm-tc-simulator:8083
+    metrics_path: /actuator/prometheus
+
+  # Observe the observability stack (Prometheus self-scrape uses loopback inside the container).
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - 127.0.0.1:9090
+
+  - job_name: alertmanager
+    static_configs:
+      - targets:
+          - alertmanager:9093
+
+  - job_name: loki
+    static_configs:
+      - targets:
+          - loki:3100
+    metrics_path: /metrics
+
+  - job_name: tempo
+    static_configs:
+      - targets:
+          - tempo:3200
+    metrics_path: /metrics

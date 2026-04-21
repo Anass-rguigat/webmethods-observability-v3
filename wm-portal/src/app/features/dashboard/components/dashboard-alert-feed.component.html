@@ -1,0 +1,30 @@
+<div class="alert-feed">
+  <header class="feed-head">
+    <span class="title">Alert Feed</span>
+    <span class="ws" *ngIf="connected$ | async as c">
+      <span class="dot" [class.on]="c"></span>
+      {{ c ? 'Connected' : 'Disconnected' }}
+    </span>
+    <span class="badge">{{ activeCount$ | async }}</span>
+  </header>
+  <div class="feed-body">
+    <div
+      class="feed-row"
+      *ngFor="let it of items$ | async; trackBy: trackFeed"
+      [class.sev-critical]="it.severity.toLowerCase() === 'critical'"
+      [class.sev-warning]="it.severity.toLowerCase() === 'warning'"
+      [class.resolved]="it.resolved"
+      [class.fade]="it.fade"
+    >
+      <span class="t">{{ it.time }}</span>
+      <span class="sev">{{ it.severity | uppercase }}</span>
+      <span class="nm">{{ it.alertname }}</span>
+      <span class="dot firing" *ngIf="!it.resolved"></span>
+      <span class="dot ok" *ngIf="it.resolved"></span>
+    </div>
+    <div class="empty" *ngIf="(items$ | async)?.length === 0">No active alerts</div>
+  </div>
+  <footer>
+    <a routerLink="/alerts">View all alerts →</a>
+  </footer>
+</div>

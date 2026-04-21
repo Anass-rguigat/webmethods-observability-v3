@@ -1,0 +1,38 @@
+<div class="chart-card" [style.min-height.px]="heightPx + 56">
+  <div class="chart-head">
+    <span class="chart-title">{{ title }}</span>
+    <span class="chart-actions">
+      <button
+        mat-icon-button
+        type="button"
+        [matTooltip]="queryHint"
+        matTooltipShowDelay="200"
+        aria-label="Query"
+      >
+        <mat-icon>code</mat-icon>
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="exportPng()"
+        aria-label="Export PNG"
+      >
+        <mat-icon>download</mat-icon>
+      </button>
+    </span>
+  </div>
+  <div class="chart-skel" *ngIf="loading"></div>
+  <div
+    *ngIf="!loading && chartOption"
+    class="chart-host"
+    echarts
+    [options]="chartOption"
+    [merge]="chartOption"
+    [style.height.px]="heightPx"
+    (chartInit)="onInit($event)"
+  ></div>
+  <div *ngIf="!loading && !chartOption" class="chart-empty">
+    <mat-icon>show_chart</mat-icon>
+    <span>No data</span>
+  </div>
+</div>

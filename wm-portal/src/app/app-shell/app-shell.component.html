@@ -1,0 +1,128 @@
+@if (globalSearchOpen()) {
+  <app-global-search (closed)="closeGlobalSearch()" />
+}
+<ng-container *ngIf="layout$ | async as vm">
+  <mat-progress-bar
+    *ngIf="vm.loading"
+    class="wm-global-loading"
+    color="primary"
+    mode="indeterminate"
+  />
+
+  <mat-sidenav-container class="shell-container" [class.compact]="vm.compact">
+    <mat-sidenav
+      #drawer
+      class="shell-sidenav"
+      [mode]="vm.compact ? 'over' : 'side'"
+      [opened]="!vm.compact || sidenavOpen()"
+      [disableClose]="!vm.compact"
+      (openedChange)="onSidenavOpenedChange($event, vm.compact)"
+    >
+      <a class="brand" routerLink="/dashboard">wm-portal</a>
+      <mat-divider />
+      <mat-nav-list>
+        <ng-container *ngFor="let item of navItems">
+          <a
+            *ngIf="item.path !== '/alerts'"
+            mat-list-item
+            [routerLink]="item.path"
+            routerLinkActive="active-link"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span class="nav-label" matListItemTitle>{{ item.label }}</span>
+          </a>
+          <a
+            *ngIf="item.path === '/alerts'"
+            mat-list-item
+            [routerLink]="item.path"
+            routerLinkActive="active-link"
+          >
+            <ng-container *ngIf="alertNotifications.unreadCount$ | async as unread">
+              <mat-icon
+                matListItemIcon
+                [matBadge]="unread"
+                [matBadgeHidden]="unread < 1"
+                matBadgeColor="warn"
+                matBadgeSize="small"
+                matBadgeOverlap="false"
+              >{{ item.icon }}</mat-icon>
+            </ng-container>
+            <span class="nav-label" matListItemTitle>{{ item.label }}</span>
+          </a>
+        </ng-container>
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="shell-content">
+      <div
+        class="critical-bar"
+        *ngIf="(alertNotifications.criticalBarAlerts$ | async) as criticals"
+        [class.visible]="criticals.length > 0"
+      >
+        <ng-container *ngIf="criticals.length > 0">
+          <span class="critical-text">
+            CRITICAL ALERT: {{ criticals[0].alertname }} — {{ criticals[0].summary }}
+          </span>
+          <span class="critical-count" *ngIf="criticals.length > 1">
+            +{{ criticals.length - 1 }} more
+          </span>
+          <button mat-button type="button" (click)="viewAllCriticals()">
+            View all
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            color="warn"
+            (click)="dismissCritical(criticals[0].id)"
+          >
+            Dismiss
+          </button>
+        </ng-container>
+      </div>
+      <mat-toolbar color="primary" class="top-toolbar">
+        <button
+          mat-icon-button
+          type="button"
+          class="menu-toggle"
+          *ngIf="vm.compact"
+          (click)="toggleSidenav()"
+          aria-label="Toggle navigation"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+        <span class="toolbar-title">WebMethods Observability</span>
+        <span class="spacer"></span>
+        <button
+          mat-icon-button
+          type="button"
+          class="theme-toggle"
+          (click)="theme.toggle()"
+          [attr.aria-label]="(theme.isDark$ | async) ? 'Switch to light mode' : 'Switch to dark mode'"
+        >
+          <mat-icon>{{ (theme.isDark$ | async) ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          (click)="globalSearchOpen.set(true)"
+          aria-label="Open global search"
+        >
+          <mat-icon>search</mat-icon>
+        </button>
+        <ng-container *ngIf="vm.user as u; else signedOut">
+          <div class="avatar" aria-hidden="true">
+            {{ (u.username || '?').charAt(0) | uppercase }}
+          </div>
+          <button mat-button type="button" (click)="logout()">Logout</button>
+        </ng-container>
+        <ng-template #signedOut>
+          <a mat-button routerLink="/auth/login">Login</a>
+        </ng-template>
+      </mat-toolbar>
+
+      <main class="main-outlet">
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</ng-container>

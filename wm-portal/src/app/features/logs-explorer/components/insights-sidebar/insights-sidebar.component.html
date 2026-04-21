@@ -1,0 +1,45 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+  <div class="head">
+    <button mat-icon-button type="button" (click)="toggleCollapse.emit()" aria-label="Toggle">
+      <mat-icon>{{ collapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+    </button>
+    <div class="title" *ngIf="!collapsed">
+      <span>Live Insights</span>
+      <span class="badge">{{ visibleInsights().length }}</span>
+    </div>
+  </div>
+  <div class="list" *ngIf="!collapsed">
+    <ng-container *ngIf="loading">
+      <wm-skeleton [count]="5" height="76px" width="100%" [borderRadius]="8"></wm-skeleton>
+    </ng-container>
+    <ng-container *ngIf="!loading">
+      <div *ngIf="!visibleInsights().length" class="empty">No insights yet.</div>
+      <ng-container *ngIf="visibleInsights().length">
+        <div class="list-inner" @wmInsightList>
+        <div
+          *ngFor="let i of visibleInsights(); trackBy: trackById"
+          class="card"
+          [attr.data-severity]="i.severity"
+          [class.critical-pulse]="isCriticalInsight(i)"
+        >
+          <div class="card-head">
+            <wm-severity-badge *ngIf="i.severity" [severity]="i.severity"></wm-severity-badge>
+            <div class="card-title">{{ i.title }}</div>
+          </div>
+          <div class="card-desc">{{ i.description }}</div>
+          <div class="metric" *ngIf="i.metricValue != null">
+            {{ i.metricValue | number : '1.0-2' }}
+            <span class="th"> / {{ i.threshold | number : '1.0-2' }}</span>
+          </div>
+          <div class="actions">
+            <button mat-stroked-button type="button" (click)="onInvestigate(i)">
+              Investigate
+            </button>
+            <button mat-button type="button" (click)="dismiss(i.id, $event)">Dismiss</button>
+          </div>
+        </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </div>
+</aside>

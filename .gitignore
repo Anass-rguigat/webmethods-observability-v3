@@ -1,0 +1,7 @@
+**/target/
+docker/.env
+.idea/
+*.iml
+.project
+.classpath
+.settings/

@@ -1,0 +1,91 @@
+<ng-container *ngIf="entry">
+  <div class="backdrop" (click)="close.emit()"></div>
+  <div class="panel" [@wmPanelSlideRight] (click)="$event.stopPropagation()">
+    <ng-container *ngIf="entry as e">
+      <div class="head">
+        <span class="title">Log detail</span>
+        <span class="spacer"></span>
+        <button mat-icon-button type="button" (click)="prev.emit()" aria-label="Previous">
+          <mat-icon>expand_less</mat-icon>
+        </button>
+        <button mat-icon-button type="button" (click)="next.emit()" aria-label="Next">
+          <mat-icon>expand_more</mat-icon>
+        </button>
+        <button mat-icon-button type="button" (click)="close.emit()" aria-label="Close">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <mat-tab-group [(selectedIndex)]="tab">
+        <mat-tab label="OVERVIEW">
+          <div class="grid">
+            <div class="k">Timestamp</div>
+            <div class="v mono">{{ e.timestamp }}</div>
+            <div class="k">Level</div>
+            <div class="v">
+              <wm-level-badge [level]="e.level" [showIcon]="true"></wm-level-badge>
+            </div>
+            <div class="k">Source</div>
+            <div class="v">
+              <wm-source-badge [source]="e.source"></wm-source-badge>
+            </div>
+            <div class="k">Service</div>
+            <div class="v mono">{{ e.serviceName }}</div>
+            <div class="k">Correlation</div>
+            <div class="v mono link" (click)="tab = 3">{{ e.correlationId || '—' }}</div>
+            <div class="k">Duration</div>
+            <div class="v mono">{{ e.durationMs != null ? e.durationMs + 'ms' : '—' }}</div>
+            <div class="k">Performance</div>
+            <div class="v">{{ e.performanceCategory || '—' }}</div>
+            <div class="k">Error type</div>
+            <div class="v">{{ e.errorType || '—' }}</div>
+            <div class="k">Anomaly</div>
+            <div class="v">{{ e.anomalyFlag ? 'YES' : 'NO' }}</div>
+            <div class="k">Host</div>
+            <div class="v">{{ e.host || '—' }}</div>
+            <div class="k">Region</div>
+            <div class="v">{{ e.region || '—' }}</div>
+            <div class="k">Tags</div>
+            <div class="v chips">
+              <span class="tag" *ngFor="let t of e.tags || []; trackBy: trackTag">{{ t }}</span>
+              <span *ngIf="!e.tags?.length">—</span>
+            </div>
+            <div class="k">Fingerprint</div>
+            <div class="v mono">{{ e.fingerprint || '—' }}</div>
+            <div class="k">Error code</div>
+            <div class="v mono">{{ e.errorCode || '—' }}</div>
+            <div class="k">Message</div>
+            <div class="v msg mono">{{ e.rawMessage }}</div>
+          </div>
+        </mat-tab>
+        <mat-tab label="FIELDS">
+          <mat-form-field class="fs" appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Search fields</mat-label>
+            <input matInput [(ngModel)]="fieldsSearch" />
+          </mat-form-field>
+          <div class="field-list">
+            <div class="field-row" *ngFor="let f of fieldRows(); trackBy: trackField">
+              <button mat-button type="button" class="fk mono" (click)="filterKey(f.k)">{{ f.k }}</button>
+              <span class="fv mono" (click)="filterVal(f.k, f.v)">{{ f.v }}</span>
+              <button mat-icon-button type="button" (click)="copyVal(f.v)" aria-label="Copy">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+        </mat-tab>
+        <mat-tab label="RAW">
+          <div class="raw-actions">
+            <button mat-stroked-button type="button" (click)="copyJson()">Copy JSON</button>
+            <a mat-stroked-button [href]="lokiUrl()" target="_blank" rel="noopener">View in Loki</a>
+          </div>
+          <pre class="json mono">{{ rawJson() }}</pre>
+        </mat-tab>
+        <mat-tab label="CORRELATION">
+          <app-correlation-flow
+            [correlationId]="e.correlationId"
+            (filterByCorrelation)="addFilter.emit({ key: 'correlationId', value: $event })"
+          ></app-correlation-flow>
+        </mat-tab>
+      </mat-tab-group>
+    </ng-container>
+  </div>
+</ng-container>

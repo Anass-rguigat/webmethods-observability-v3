@@ -1,0 +1,20 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: wm-is-simulator
+  jmx:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+wm:
+  simulator:
+    is:
+      log-path: /var/log/wm-is
+      jmx-port: 9010

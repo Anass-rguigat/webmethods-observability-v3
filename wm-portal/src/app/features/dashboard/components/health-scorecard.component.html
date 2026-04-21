@@ -1,0 +1,96 @@
+<div class="health-card" *ngIf="vm as h">
+  <div class="col" *ngFor="let c of [h.is, h.um, h.tc]; trackBy: trackCol">
+    <div class="col-head">
+      <span class="svc">{{ c.name }}</span>
+      <span class="badge" [class]="c.status.toLowerCase()">{{ c.status }}</span>
+    </div>
+    <div class="score-row">
+      <div
+        class="ring"
+        [ngStyle]="ringStyle(c.score)"
+        [style.--ring]="
+          scoreClass(c.score) === 'good'
+            ? '#16a34a'
+            : scoreClass(c.score) === 'mid'
+              ? '#d97706'
+              : '#dc2626'
+        "
+      >
+        <span class="ring-in">{{ c.score }}</span>
+      </div>
+      <div class="meta">
+        <div class="uptime" *ngIf="c.uptimePct != null">
+          Uptime {{ c.uptimePct.toFixed(1) }}% (24h)
+        </div>
+        <div class="uptime" *ngIf="c.uptimePct == null">Uptime — (24h)</div>
+        <div class="kpi">{{ c.kpiLabel }}: {{ c.kpiValue }}</div>
+        <div class="extras" *ngIf="c.name === 'Integration Server'">
+          <div class="mini-ring" *ngIf="c.threadPoolPct != null">
+            <span
+              class="ring-sm"
+              [ngStyle]="{
+                background:
+                  'conic-gradient(#185fa5 ' +
+                  c.threadPoolPct * 3.6 +
+                  'deg, #e5e7eb 0deg)',
+              }"
+            ></span>
+            <span>Pool {{ c.threadPoolPct | number : '1.0-0' }}%</span>
+          </div>
+          <div
+            class="p99"
+            *ngIf="c.p99LatencyMs != null"
+            [class.bad]="c.p99LatencyMs > 2000"
+            [class.warn]="c.p99LatencyMs > 500 && c.p99LatencyMs <= 2000"
+          >
+            p99: {{ c.p99LatencyMs | number : '1.0-0' }} ms
+          </div>
+          <mat-progress-bar
+            *ngIf="c.jvmHeapPct != null"
+            mode="determinate"
+            [value]="c.jvmHeapPct"
+            class="heap-bar"
+          />
+        </div>
+        <div class="extras" *ngIf="c.name === 'Universal Messaging'">
+          <div class="dl" *ngIf="c.deadLetter != null" [class.bad]="c.deadLetter > 0">
+            DL: {{ c.deadLetter }}
+          </div>
+          <div class="conn" *ngIf="c.connectionsUp != null">
+            {{ c.connectionsUp ? 'Connections: UP' : 'Connections: DOWN' }}
+          </div>
+          <div class="tp" *ngIf="c.umThroughputKbps != null">
+            {{ c.umThroughputKbps | number : '1.1-1' }} KB/s
+          </div>
+          <mat-progress-bar
+            *ngIf="c.jvmHeapPct != null"
+            mode="determinate"
+            [value]="c.jvmHeapPct"
+            class="heap-bar"
+          />
+        </div>
+        <div class="extras" *ngIf="c.name === 'Terracotta'">
+          <div
+            class="p99"
+            *ngIf="c.tcWriteLatencyMs != null"
+            [class.warn]="c.tcWriteLatencyMs > 50"
+          >
+            Write: {{ c.tcWriteLatencyMs | number : '1.0-0' }} ms
+          </div>
+          <div class="tp" *ngIf="c.evictionRate != null">
+            Evict: {{ c.evictionRate | number : '1.2-2' }}/s
+          </div>
+          <div class="tp" *ngIf="c.tcClients != null">Clients: {{ c.tcClients }}</div>
+        </div>
+        <svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <polyline
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            [attr.points]="sparkPoints(c.spark)"
+          />
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>

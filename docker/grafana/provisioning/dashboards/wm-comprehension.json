@@ -1,0 +1,83 @@
+{
+  "uid": "wm-comprehension",
+  "title": "webMethods - What is happening right now?",
+  "description": "Global overview - understand the system state at a glance",
+  "tags": ["webmethods", "comprehension"],
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "How to read this dashboard",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 3 },
+      "options": {
+        "mode": "markdown",
+        "content": "**Goal:** quickly answer if the platform is healthy.\n- Start with the 4 KPI cards.\n- Use trends to see if load/error pressure is rising.\n- Use live logs to inspect concrete events in real time."
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Total logs/min",
+      "gridPos": { "x": 0, "y": 3, "w": 6, "h": 4 },
+      "targets": [{ "expr": "sum(count_over_time({app=\"wm-observability\"}[1m]))", "refId": "A", "datasource": { "type": "loki", "uid": "loki" } }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Error rate %",
+      "gridPos": { "x": 6, "y": 3, "w": 6, "h": 4 },
+      "targets": [{ "expr": "100 * wm_is_total_errors / clamp_min(wm_is_total_invocations,1)", "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" } }],
+      "fieldConfig": { "defaults": { "unit": "percent", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": 0 }, { "color": "orange", "value": 10 }, { "color": "red", "value": 20 }] } } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Active services",
+      "gridPos": { "x": 12, "y": 3, "w": 6, "h": 4 },
+      "targets": [{ "expr": "wm_is_active_services_count", "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Anomalies detected",
+      "gridPos": { "x": 18, "y": 3, "w": 6, "h": 4 },
+      "targets": [{ "expr": "count(ALERTS{alertstate=\"firing\"})", "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Log volume by level",
+      "gridPos": { "x": 0, "y": 7, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 30, "stacking": { "mode": "normal", "group": "A" } } } },
+      "targets": [
+        { "expr": "sum(count_over_time({app=\"wm-observability\",level=\"INFO\"}[5m]))", "legendFormat": "INFO", "refId": "A", "datasource": { "type": "loki", "uid": "loki" } },
+        { "expr": "sum(count_over_time({app=\"wm-observability\",level=\"WARN\"}[5m]))", "legendFormat": "WARN", "refId": "B", "datasource": { "type": "loki", "uid": "loki" } },
+        { "expr": "sum(count_over_time({app=\"wm-observability\",level=\"ERROR\"}[5m]))", "legendFormat": "ERROR", "refId": "C", "datasource": { "type": "loki", "uid": "loki" } }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Log volume by service type IS/UM/TC",
+      "gridPos": { "x": 12, "y": 7, "w": 12, "h": 8 },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 25, "stacking": { "mode": "normal", "group": "B" } } } },
+      "targets": [
+        { "expr": "sum(count_over_time({app=\"wm-observability\",source=\"IS\"}[5m]))", "legendFormat": "IS", "refId": "A", "datasource": { "type": "loki", "uid": "loki" } },
+        { "expr": "sum(count_over_time({app=\"wm-observability\",source=\"UM\"}[5m]))", "legendFormat": "UM", "refId": "B", "datasource": { "type": "loki", "uid": "loki" } },
+        { "expr": "sum(count_over_time({app=\"wm-observability\",source=\"TC\"}[5m]))", "legendFormat": "TC", "refId": "C", "datasource": { "type": "loki", "uid": "loki" } }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "logs",
+      "title": "Live log stream",
+      "gridPos": { "x": 0, "y": 15, "w": 24, "h": 10 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [{ "expr": "{app=\"wm-observability\"}", "refId": "A", "datasource": { "type": "loki", "uid": "loki" }, "maxLines": 100 }]
+    }
+  ]
+}

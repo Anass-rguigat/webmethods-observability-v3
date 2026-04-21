@@ -1,0 +1,133 @@
+# Prometheus alert rules for wm-observability (PromQL on scraped Micrometer / actuator metrics).
+# Metrics: wm-is-simulator (8081), wm-um-simulator (8082), wm-tc-simulator (8083), wm-backend (8090).
+
+groups:
+  - name: wm-is-alerts
+    rules:
+      - alert: ISHighErrorRate
+        expr: |
+          (
+            sum(delta(wm_is_total_errors[5m]))
+            /
+            clamp_min(sum(delta(wm_is_total_invocations[5m])), 1)
+          ) > 0.2
+        for: 2m
+        labels:
+          severity: critical
+          team: platform
+          service: wm-is
+        annotations:
+          summary: 'IS error rate above 20% for 2 minutes'
+          description: 'High ratio of errors vs invocations on Integration Server'
+          runbook: 'http://localhost:4200/logs?query=source%3A%22IS%22%20AND%20level%3A%22ERROR%22'
+
+      - alert: ISHighLatency
+        expr: wm_is_average_latency > 2000
+        for: 3m
+        labels:
+          severity: high
+          service: wm-is
+        annotations:
+          summary: 'IS average latency above 2000ms'
+          description: 'Current latency: {{ $value }}ms. Target is <200ms.'
+          runbook: 'http://localhost:4200/logs?query=source%3A%22IS%22'
+
+      - alert: ISThreadPoolSaturation
+        expr: wm_is_thread_pool_active / clamp_min(wm_is_thread_pool_max, 1) > 0.9
+        for: 2m
+        labels:
+          severity: critical
+          service: wm-is
+        annotations:
+          summary: 'IS thread pool saturated'
+          description: 'Thread pool active/max ratio is {{ $value | humanizePercentage }}'
+          runbook: 'http://localhost:4200/logs?query=source%3A%22IS%22'
+
+  - name: wm-um-alerts
+    rules:
+      - alert: UMQueueOverloaded
+        expr: wm_um_queue_depth > 1000
+        for: 2m
+        labels:
+          severity: warning
+          service: wm-um
+        annotations:
+          summary: 'UM queue depth exceeds limit 1000'
+          description: 'Queue depth is {{ $value }}'
+          runbook: 'http://localhost:4200/logs?query=source%3A%22UM%22%20AND%20tag%3A%22queue-depth%22'
+
+      - alert: UMDeadLetterGrowing
+        expr: delta(wm_um_dead_letter_count[5m]) > 0
+        for: 1m
+        labels:
+          severity: high
+          service: wm-um
+        annotations:
+          summary: 'Dead letter queue accumulating'
+          description: 'Dead letter count increased in the last 5m window'
+          runbook: 'http://localhost:4200/logs?query=source%3A%22UM%22'
+
+      - alert: UMNoConnections
+        expr: wm_um_connection_count == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: wm-um
+        annotations:
+          summary: 'UM has zero connections - broker may be down'
+          description: 'No active UM connections reported'
+          runbook: 'http://localhost:4200/logs?query=source%3A%22UM%22'
+
+  - name: wm-tc-alerts
+    rules:
+      - alert: TCCacheHitRatioLow
+        expr: wm_tc_cache_hit_ratio < 0.7
+        for: 5m
+        labels:
+          severity: warning
+          service: wm-tc
+        annotations:
+          summary: 'TC cache hit ratio below 70% - database under pressure'
+          description: 'Hit ratio is {{ $value | humanizePercentage }}'
+          runbook: 'http://localhost:4200/logs?query=source%3A%22TC%22%20AND%20level%3A%22WARN%22'
+
+      - alert: TCNodeFailover
+        expr: increase(wm_tc_node_failover_count[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          service: wm-tc
+        annotations:
+          summary: 'TC node failover detected - cluster instability'
+          description: 'Failover counter increased in the last 5m'
+          runbook: 'http://localhost:4200/logs?query=source%3A%22TC%22'
+
+  - name: wm-system-alerts
+    rules:
+      - alert: ServiceDown
+        expr: up{job=~"wm-.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: '{{ $labels.job }}'
+        annotations:
+          summary: 'Service {{ $labels.job }} is DOWN'
+          description: 'Target scrape failing for job {{ $labels.job }}'
+          runbook: 'http://localhost:4200/health'
+
+      - alert: LogSpike
+        expr: |
+          sum(rate(wm_observability_log_lines_ingested_total[1m]))
+          >
+          (
+            3
+            * avg_over_time(sum(rate(wm_observability_log_lines_ingested_total[1m]))[1h:1m])
+          )
+        for: 2m
+        labels:
+          severity: high
+          service: wm-backend
+        annotations:
+          summary: 'Log volume spike detected - 3x above normal'
+          description: 'wm-backend log ingest rate is elevated vs 1h baseline'
+          runbook: 'http://localhost:4200/logs'

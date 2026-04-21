@@ -1,0 +1,76 @@
+<div class="health-page" *ngIf="globalBar() as gb">
+  <div class="global-bar" [ngClass]="gb.cls">
+    <mat-icon>{{ gb.ok ? 'check_circle' : 'warning' }}</mat-icon>
+    <span>{{ gb.text }}</span>
+  </div>
+
+  <header class="page-head">
+    <h1>Health</h1>
+    <p class="sub">Service topology and infrastructure probes · auto-refresh every 30s</p>
+  </header>
+
+  <mat-spinner *ngIf="loading() && !vm()" diameter="40" class="center-spin" />
+
+  <ng-container *ngIf="vm() as v">
+    <h2 class="section-title">WebMethods components</h2>
+    <div class="grid svc-grid">
+      <mat-card
+        class="svc-card"
+        *ngFor="let svc of [v.services.is, v.services.um, v.services.tc]"
+        [class.expanded]="expanded() === svc.id"
+        (click)="toggleService(svc.id)"
+        role="button"
+        tabindex="0"
+        (keydown.enter)="toggleService(svc.id)"
+        (keydown.space)="$event.preventDefault(); toggleService(svc.id)"
+      >
+        <mat-card-header>
+          <mat-card-title>{{ svc.title }}</mat-card-title>
+          <span class="card-actions">
+            <app-status-badge [status]="svc.status" />
+          </span>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="meta">
+            Last updated
+            <strong>{{ svc.lastUpdated | date : 'medium' }}</strong>
+          </p>
+          <div
+            echarts
+            [options]="sparkOpts(svc.sparkline)"
+            class="spark"
+            aria-hidden="true"
+          ></div>
+          <p class="uptime" *ngIf="svc.uptimePct !== null">
+            Uptime (24h): <strong>{{ svc.uptimePct }}%</strong>
+          </p>
+          <p class="hint">Click to expand raw Prometheus values</p>
+
+          <mat-divider *ngIf="expanded() === svc.id && svc.rawRows" />
+          <dl class="raw-dl" *ngIf="expanded() === svc.id && svc.rawRows as rows">
+            <ng-container *ngFor="let r of rows">
+              <dt>{{ r.name }}</dt>
+              <dd>{{ r.value }}</dd>
+            </ng-container>
+          </dl>
+          <p *ngIf="expanded() === svc.id && !svc.rawRows" class="loading-raw">
+            Loading metrics…
+          </p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <h2 class="section-title">Infrastructure</h2>
+    <div class="grid infra-grid">
+      <mat-card class="infra-card" *ngFor="let i of v.infra">
+        <mat-card-header>
+          <mat-card-title>{{ i.title }}</mat-card-title>
+          <app-status-badge [status]="i.up ? 'UP' : 'DOWN'" />
+        </mat-card-header>
+        <mat-card-content>
+          <p class="latency">{{ i.ms }} ms</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,63 @@
+<div class="explorer">
+  <app-search-bar
+    [sources]="sources()"
+    [levels]="levels()"
+    [preset]="preset()"
+    (search)="onSearch($event)"
+    (clear)="onClear()"
+    (sourcesChange)="onSourcesChange($event)"
+    (levelsChange)="onLevelsChange($event)"
+    (presetChange)="onPreset($event)"
+  ></app-search-bar>
+
+  <div class="body">
+    <app-insights-sidebar
+      [collapsed]="sidebarCollapsed()"
+      [errorFocusOnly]="errorFocus()"
+      (toggleCollapse)="toggleSidebar()"
+      (investigate)="onInvestigate($event)"
+    ></app-insights-sidebar>
+
+    <section class="center">
+      <app-log-histogram
+        [loading]="histLoading()"
+        [buckets]="histogram()"
+        [bucketWidthMs]="histogramStepMs()"
+        (bucketClick)="onHistogramBucket($event)"
+      ></app-log-histogram>
+      <app-logs-table
+        [rows]="rows()"
+        [loading]="loading()"
+        [totalHint]="totalLoaded()"
+        [errorFocus]="errorFocus()"
+        [selected]="selected()"
+        [hasMore]="hasMore()"
+        [detailPanelOpen]="!!selected()"
+        [pulseRowIds]="pulseRowIds()"
+        (rowSelect)="onRowSelect($event)"
+        (correlationFilter)="onCorrelationPick($event)"
+        (loadMore)="onLoadMore()"
+        (errorFocusChange)="onErrorFocus($event)"
+        (liveToggle)="toggleLive()"
+        (focusSearch)="focusSearchBar()"
+        (firstVisibleIndex)="onViewportIndex($event)"
+      ></app-logs-table>
+    </section>
+
+    <app-log-detail-panel
+      [entry]="selected()"
+      [timeRange]="timeRange()"
+      (close)="closePanel()"
+      (prev)="onPrev()"
+      (next)="onNext()"
+      (addFilter)="onAddFilter($event)"
+    ></app-log-detail-panel>
+  </div>
+
+  <app-live-stream-bar
+    [state]="liveState()"
+    [showScrollLatest]="showScrollLatest()"
+    (toggleLive)="toggleLive()"
+    (scrollToLatest)="scrollLatest()"
+  ></app-live-stream-bar>
+</div>

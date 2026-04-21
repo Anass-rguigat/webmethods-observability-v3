@@ -1,0 +1,17 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: wm-tc-simulator
+  jmx:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,metrics
+wm:
+  simulator:
+    tc:
+      log-path: /var/log/wm-tc
+      jmx-port: 9012

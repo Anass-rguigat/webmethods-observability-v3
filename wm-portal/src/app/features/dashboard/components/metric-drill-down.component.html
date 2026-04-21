@@ -1,0 +1,54 @@
+<div class="backdrop" *ngIf="opened" (click)="close()"></div>
+<aside class="panel" *ngIf="opened" [@slide]>
+  <div class="drill-head">
+    <div>
+      <div class="drill-title">{{ titleText }}</div>
+      <span class="pill">{{ componentBadge }}</span>
+    </div>
+    <button mat-icon-button type="button" (click)="close()" aria-label="Close">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  <div class="drill-value">{{ valueDisplay }}</div>
+
+  <div class="drill-skel" *ngIf="loading"></div>
+  <div
+    *ngIf="!loading && chartOption"
+    echarts
+    class="drill-chart"
+    [options]="chartOption"
+    [style.height.px]="260"
+    (chartInit)="onChart($event)"
+  ></div>
+
+  <div class="stats" *ngIf="stats as s">
+    <div><span>Min</span><strong>{{ fmtNum(s.min) }}</strong></div>
+    <div><span>Max</span><strong>{{ fmtNum(s.max) }}</strong></div>
+    <div><span>Avg</span><strong>{{ fmtNum(s.avg) }}</strong></div>
+    <div><span>P95</span><strong>{{ fmtNum(s.p95) }}</strong></div>
+  </div>
+
+  <div class="cross" *ngIf="crossings.length">
+    <div class="h">Threshold crossings (24h)</div>
+    <ul>
+      <li *ngFor="let t of crossings; trackBy: trackCross">
+        {{ t | date : 'medium' }} — {{ thresholdLabel }}
+      </li>
+    </ul>
+  </div>
+
+  <div class="promql">
+    <div class="h">PromQL</div>
+    <pre>{{ promql }}</pre>
+    <button mat-stroked-button type="button" (click)="copy()">Copy</button>
+  </div>
+
+  <div class="actions">
+    <button mat-flat-button color="primary" type="button" (click)="openPrometheus()">
+      View in Prometheus
+    </button>
+    <button mat-stroked-button type="button" (click)="viewLogs()">
+      View related logs
+    </button>
+  </div>
+</aside>
